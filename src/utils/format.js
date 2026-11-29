@@ -1,0 +1,29 @@
+import { clean } from "./text";
+
+const numberFormatter = new Intl.NumberFormat("id-ID");
+const rupiahFormatter = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0
+});
+
+export function formatNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? numberFormatter.format(number) : "0";
+}
+
+function formatRupiah(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? rupiahFormatter.format(number) : clean(value);
+}
+
+export function formatSalary(item, fallback = "—") {
+  const min = formatRupiah(item.penghasilan_min);
+  const max = formatRupiah(item.penghasilan_max);
+  if (min && max) return `${min} – ${max}`;
+  return min || max || fallback;
+}
+
+export const formatTime = (date) =>
+  date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });

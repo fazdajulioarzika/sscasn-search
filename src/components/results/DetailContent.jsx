@@ -1,0 +1,62 @@
+import { BriefcaseBusiness, CalendarDays, GraduationCap, MapPin, Users, Wallet } from "lucide-react";
+import { listEducation } from "../../utils/education";
+import { eventLabel } from "../../utils/event";
+import { formatNumber, formatSalary } from "../../utils/format";
+import { listRequirements } from "../../utils/requirements";
+import { clean } from "../../utils/text";
+import DetailSection from "./DetailSection";
+import EducationList from "./EducationList";
+import RequirementList from "./RequirementList";
+
+function Stat({ Icon, label, value }) {
+  return (
+    <div className="stat">
+      <span className="stat-icon"><Icon size={17} /></span>
+      <div>
+        <small>{label}</small>
+        <strong>{value}</strong>
+      </div>
+    </div>
+  );
+}
+
+export default function DetailContent({ item }) {
+  const education = listEducation(item.nama_pendidikan);
+  const requirements = listRequirements(item);
+
+  return (
+    <>
+      <div className="detail-stats">
+        <Stat Icon={Users} label="Kebutuhan" value={`${formatNumber(item.jumlah)} orang`} />
+        <Stat Icon={CalendarDays} label="Rentang usia" value={`${item.usia_min ?? "—"} – ${item.usia_max ?? "—"} tahun`} />
+        <Stat Icon={Wallet} label="Penghasilan" value={formatSalary(item)} />
+        <Stat Icon={GraduationCap} label="Jenis formasi" value={clean(item.jenis_formasi) || "—"} />
+      </div>
+
+      {/* Dua kolom di desktop jika ada persyaratan. */}
+      <div className={requirements.length > 0 ? "detail-columns" : undefined}>
+        <div>
+          <DetailSection Icon={MapPin} title="Lokasi penempatan">
+            <p>{clean(item.lokasi_formasi) || "Tidak dicantumkan"}</p>
+          </DetailSection>
+          {education.length > 0 && <EducationList items={education} />}
+          {clean(item.jobdesc) && (
+            <DetailSection Icon={BriefcaseBusiness} title="Deskripsi pekerjaan">
+              <p className="preserve">{item.jobdesc}</p>
+            </DetailSection>
+          )}
+        </div>
+        {requirements.length > 0 && (
+          <div>
+            <RequirementList items={requirements} />
+          </div>
+        )}
+      </div>
+
+      <div className="detail-meta">
+        <span>{eventLabel(item)}</span>
+        <span>{clean(item.jenis_pengadaan)}</span>
+      </div>
+    </>
+  );
+}

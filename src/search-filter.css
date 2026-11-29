@@ -1,0 +1,166 @@
+/* Kolom pencarian per kategori */
+.filter-field > label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.combo {
+  position: relative;
+}
+
+.combo input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  padding: 0 34px;
+  border: 1px solid #d9dee8;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  font-size: 13px;
+}
+
+.combo input:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.combo-icon {
+  position: absolute;
+  top: 13px;
+  left: 11px;
+  color: #7b8494;
+  pointer-events: none;
+}
+
+.combo-clear {
+  position: absolute;
+  top: 9px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #7b8494;
+  cursor: pointer;
+}
+
+.combo-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 50;
+  border: 1px solid #d9dee8;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+
+.combo-menu ul {
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.combo-menu li {
+  padding: 9px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.combo-menu li:hover,
+.combo-menu li.active {
+  background: #eef4ff;
+}
+
+.combo-note {
+  margin: 0;
+  padding: 9px 12px;
+  color: #7b8494;
+  font-size: 12px;
+}
+
+/* Daftar event saat data target tidak ditemukan */
+.event-list {
+  padding: 0;
+  list-style: none;
+}
+
+/* Pengurutan hasil */
+.sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.sort-bar label {
+  font-weight: 600;
+}
+
+.sort-bar select,
+.sort-bar button {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #d9dee8;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Tombol terapkan filter */
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.filter-actions span {
+  color: #b45309;
+  font-size: 12px;
+}
+
+.filter-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
