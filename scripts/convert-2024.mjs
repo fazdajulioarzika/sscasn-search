@@ -1,6 +1,7 @@
 // Ubah CSV formasi CPNS 2024 menjadi JSON per instansi.
-// Pakai: node scripts/convert-2024.mjs "C:/lokasi/data.csv" ["C:/lokasi/raw_cpns_2024.csv"]
-// File kedua (opsional) berisi jumlah pelamar, dicocokkan lewat ID formasi.
+// Pakai: node scripts/convert-2024.mjs "data.csv" ["raw_cpns_2024.csv"] ["nilai_skd_2024.csv"]
+// File kedua (opsional) berisi jumlah pelamar, file ketiga (opsional) berisi nilai SKD.
+// Keduanya dicocokkan lewat ID formasi.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,29 +53,59 @@ async function readCsv(file, onRow) {
   if (field !== "" || row.length > 0) endRow();
 }
 
-// Baca jumlah pelamar per ID formasi (kolom formasi_id dan jumlah_ms).
-async function readApplicants(file) {
-  const applicants = new Map();
+// Baca CSV tambahan menjadi Map berdasarkan ID formasi.
+// toValue menerima fungsi get(namaKolom) dan mengembalikan null jika barisnya dilewati.
+async function readLookup(file, { label, idColumn, columns: required, toValue }) {
+  const result = new Map();
   let columns = null;
 
   await readCsv(file, (cells) => {
     if (!columns) {
       const names = cells.map((name) => name.replace(/^\uFEFF/, "").trim());
-      columns = { id: names.indexOf("formasi_id"), count: names.indexOf("jumlah_ms") };
-      if (columns.id < 0 || columns.count < 0) {
-        throw new Error("File pelamar harus punya kolom formasi_id dan jumlah_ms.");
+      columns = Object.fromEntries(names.map((name, index) => [name, index]));
+      const missing = [idColumn, ...required].filter((name) => columns[name] === undefined);
+      if (missing.length) {
+        throw new Error(`File ${label} tidak punya kolom: ${missing.join(", ")}`);
       }
       return;
     }
 
-    const id = (cells[columns.id] ?? "").trim();
-    const text = (cells[columns.count] ?? "").trim();
-    // Nilai 0 sah (belum ada pelamar), sedangkan kosong berarti tidak diketahui.
-    if (id && text !== "" && Number(text) >= 0) applicants.set(id, Number(text));
+    const get = (name) => (cells[columns[name]] ?? "").trim();
+    const id = get(idColumn);
+    const value = id ? toValue(get) : null;
+    if (value !== null) result.set(id, value);
   });
 
-  return applicants;
+  return result;
 }
+
+const APPLICANTS_FILE = {
+  label: "pelamar",
+  idColumn: "formasi_id",
+  columns: ["jumlah_ms"],
+  // Nilai 0 sah (belum ada pelamar), sedangkan kosong berarti tidak diketahui.
+  toValue: (get) => (get("jumlah_ms") !== "" && Number(get("jumlah_ms")) >= 0
+    ? Number(get("jumlah_ms"))
+    : null)
+};
+
+// Urutan kolom ini harus sama dengan decodeScore di src/utils/archive.js.
+const SCORE_COLUMNS = [
+  "peserta_skb", "lulus", "skd_terendah_masuk_skb", "skd_median_peserta_skb",
+  "skd_tertinggi_peserta_skb", "skd_terendah_lulus", "skd_median_lulus",
+  "nilai_akhir_terendah_lulus"
+];
+
+const SCORE_FILE = {
+  label: "nilai SKD",
+  idColumn: "formation_id",
+  columns: SCORE_COLUMNS,
+  toValue: (get) => {
+    // Kolom kosong (misalnya belum ada yang lulus) disimpan sebagai null.
+    const values = SCORE_COLUMNS.map((name) => (get(name) === "" ? null : Number(get(name))));
+    return values[2] > 0 ? values : null;
+  }
+};
 
 const toNumber = (value) => (Number(value) > 0 ? Number(value) : null);
 
@@ -88,13 +119,18 @@ async function main() {
     process.exit(1);
   }
 
-  const applicantsInput = process.argv[3];
-  if (applicantsInput && !fs.existsSync(applicantsInput)) {
-    console.error(`File pelamar tidak ditemukan: ${applicantsInput}`);
-    process.exit(1);
+  const [applicantsInput, scoresInput] = process.argv.slice(3);
+  for (const file of [applicantsInput, scoresInput]) {
+    if (file && !fs.existsSync(file)) {
+      console.error(`File tidak ditemukan: ${file}`);
+      process.exit(1);
+    }
   }
   // Dibaca sebelum folder hasil dihapus, agar kesalahan tidak merusak data lama.
-  const applicants = applicantsInput ? await readApplicants(applicantsInput) : new Map();
+  const applicants = applicantsInput
+    ? await readLookup(applicantsInput, APPLICANTS_FILE)
+    : new Map();
+  const scores = scoresInput ? await readLookup(scoresInput, SCORE_FILE) : new Map();
 
   let columns = null;
   let rowCount = 0;
@@ -124,6 +160,7 @@ async function main() {
     if (!formation) {
       formation = {
         applicants: applicants.get(id) ?? null,
+        score: scores.get(id) ?? null,
         agency,
         position: get("position"),
         location: get("location"),
@@ -149,6 +186,10 @@ async function main() {
   const matched = [...formations.values()].filter((f) => f.applicants !== null).length;
   if (applicantsInput && matched === 0) {
     throw new Error("Tidak ada ID formasi yang cocok dengan file pelamar.");
+  }
+  const scored = [...formations.values()].filter((f) => f.score !== null).length;
+  if (scoresInput && scored === 0) {
+    throw new Error("Tidak ada ID formasi yang cocok dengan file nilai SKD.");
   }
 
   const agencies = new Map();
@@ -187,7 +228,7 @@ async function main() {
     };
     const rows = list.map((f) => [
       f.position, f.location, f.category, f.path, f.count,
-      f.disability, f.min, f.max, [...f.majors].map(idOf), f.applicants
+      f.disability, f.min, f.max, [...f.majors].map(idOf), f.applicants, f.score
     ]);
 
     write(`${slug}.json`, { agency: name, majors: [...majorIds.keys()], rows });
@@ -198,7 +239,8 @@ async function main() {
       total: list.reduce((sum, f) => sum + f.count, 0),
       applicants: list.some((f) => f.applicants !== null)
         ? list.reduce((sum, f) => sum + (f.applicants ?? 0), 0)
-        : null
+        : null,
+      scored: list.filter((f) => f.score !== null).length
     });
   }
 
@@ -215,6 +257,9 @@ async function main() {
     if (matched < formations.size) {
       console.log(`PERINGATAN: ${formations.size - matched} formasi tidak punya data pelamar.`);
     }
+  }
+  if (scoresInput) {
+    console.log(`Formasi ada nilai SKD: ${scored} dari ${formations.size}`);
   }
   console.log(`Ukuran hasil         : ${mb(totalBytes)}`);
   console.log(`File terbesar        : ${largest.file} (${mb(largest.bytes)})`);

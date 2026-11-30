@@ -1,4 +1,4 @@
-Data pelamar CPNS 2024 berasal dari https://github.com/MBNug/cpns2024-dashboard
+Data pelamar dan nilai SKD CPNS 2024 berasal dari https://github.com/MBNug/cpns2024-dashboard
 
 MIT License
 

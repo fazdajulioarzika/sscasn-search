@@ -23,6 +23,9 @@ export default function ArchivePage({ agencies, agencyName, onAgencyChange }) {
           <p className="panel-note">
             {formatNumber(agency.formations)} formasi, {formatNumber(agency.total)} kebutuhan
             {agency.applicants != null && `, ${formatNumber(agency.applicants)} pelamar`}.
+            {agency.scored > 0 && (
+              ` Nilai SKD tersedia untuk ${formatNumber(agency.scored)} dari ${formatNumber(agency.formations)} formasi.`
+            )}
           </p>
         )}
       </section>

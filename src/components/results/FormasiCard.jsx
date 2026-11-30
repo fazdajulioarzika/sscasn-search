@@ -5,6 +5,7 @@ import { formatNumber, formatSalary } from "../../utils/format";
 import { listRequirements } from "../../utils/requirements";
 import { clean } from "../../utils/text";
 import CardCompetition from "./CardCompetition";
+import CardScore from "./CardScore";
 
 export default function FormasiCard({ item, onClick }) {
   const education = listEducation(item.nama_pendidikan);
@@ -31,6 +32,7 @@ export default function FormasiCard({ item, onClick }) {
         {formatSalary(item, "Penghasilan tidak dicantumkan")}
       </div>
       <CardCompetition item={item} />
+      <CardScore item={item} />
       {(education.length > 0 || requirements.length > 0) && (
         <div className="card-counts">
           {education.length > 0 && (

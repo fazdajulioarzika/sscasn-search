@@ -22,6 +22,13 @@ export const formatRatio = (ratio) => (
   ratio === null ? "—" : ratio.toLocaleString("id-ID", { maximumFractionDigits: 1 })
 );
 
+// Nilai ujian boleh berkoma, dan data kosong ditampilkan sebagai garis.
+export const formatScore = (value) => (
+  value === null || value === undefined
+    ? "—"
+    : value.toLocaleString("id-ID", { maximumFractionDigits: 3 })
+);
+
 export function formatPercent(percent) {
   if (percent === null) return "—";
   if (percent < 0.1) return "<0,1%";

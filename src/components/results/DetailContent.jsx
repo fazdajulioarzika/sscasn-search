@@ -8,6 +8,7 @@ import CompetitionSection from "./CompetitionSection";
 import DetailSection from "./DetailSection";
 import EducationList from "./EducationList";
 import RequirementList from "./RequirementList";
+import ScoreSection from "./ScoreSection";
 
 function Stat({ Icon, label, value }) {
   return (
@@ -35,6 +36,7 @@ export default function DetailContent({ item }) {
       </div>
 
       <CompetitionSection item={item} />
+      <ScoreSection item={item} />
 
       {/* Dua kolom di desktop jika ada persyaratan. */}
       <div className={requirements.length > 0 ? "detail-columns" : undefined}>

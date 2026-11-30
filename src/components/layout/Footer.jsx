@@ -7,7 +7,7 @@ export default function Footer() {
         <a href="https://www.kaggle.com/datasets/linkgish/full-formasi-cpns-2024-website-sscasn" target="_blank" rel="noreferrer">
           dataset linkgish di Kaggle
         </a>
-        . Data pelamar 2024 dari{" "}
+        . Data pelamar dan nilai SKD 2024 dari{" "}
         <a href="https://github.com/MBNug/cpns2024-dashboard" target="_blank" rel="noreferrer">
           MBNug/cpns2024-dashboard
         </a>{" "}
