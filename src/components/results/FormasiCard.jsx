@@ -1,4 +1,5 @@
-import { GraduationCap, ListChecks, MapPin, Wallet } from "lucide-react";
+import { ArrowLeftRight, GraduationCap, ListChecks, MapPin, Wallet } from "lucide-react";
+import { ARCHIVE_YEAR } from "../../constants/config";
 import { listEducation, summarizeEducation } from "../../utils/education";
 import { eventLabel } from "../../utils/event";
 import { formatNumber, formatSalary } from "../../utils/format";
@@ -7,7 +8,7 @@ import { clean } from "../../utils/text";
 import CardCompetition from "./CardCompetition";
 import CardScore from "./CardScore";
 
-export default function FormasiCard({ item, onClick }) {
+export default function FormasiCard({ item, onClick, hasCompare }) {
   const education = listEducation(item.nama_pendidikan);
   const requirements = listRequirements(item);
 
@@ -42,6 +43,11 @@ export default function FormasiCard({ item, onClick }) {
             <span><ListChecks size={13} /> {requirements.length} persyaratan</span>
           )}
         </div>
+      )}
+      {hasCompare && (
+        <span className="card-compare-label">
+          <ArrowLeftRight size={13} /> Ada perbandingan dengan {ARCHIVE_YEAR}
+        </span>
       )}
     </button>
   );

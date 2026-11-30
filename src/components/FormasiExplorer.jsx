@@ -9,7 +9,9 @@ import ErrorBanner from "./results/ErrorBanner";
 import ResultsSection from "./results/ResultsSection";
 
 // Filter, urutan, dan daftar hasil. Dipakai untuk data 2026 maupun arsip.
-export default function FormasiExplorer({ rows, loading, error, note, availableEvents, onReload }) {
+export default function FormasiExplorer({
+  rows, loading, error, note, availableEvents, onReload, getCompareTarget, onCompare
+}) {
   const filters = useFilters();
   const indexedRows = useMemo(() => indexRows(rows), [rows]);
   const filteredRows = useMemo(
@@ -36,6 +38,8 @@ export default function FormasiExplorer({ rows, loading, error, note, availableE
         onReload={onReload}
         onResetFilters={filters.reset}
         showApplicants={showApplicants}
+        getCompareTarget={getCompareTarget}
+        onCompare={onCompare}
       />
     </>
   );

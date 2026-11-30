@@ -16,7 +16,7 @@ let lowongan = 0;
 let kebutuhan = 0;
 
 for (const file of readdirSync(DIR)) {
-  if (!file.endsWith(".json") || file === "index.json") continue;
+  if (!file.endsWith(".json") || ["index.json", "positions.json"].includes(file)) continue;
 
   const { rows } = JSON.parse(readFileSync(path.join(DIR, file), "utf8"));
 

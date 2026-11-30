@@ -1,4 +1,7 @@
-import { BriefcaseBusiness, CalendarDays, GraduationCap, MapPin, Users, Wallet } from "lucide-react";
+import {
+  ArrowLeftRight, BriefcaseBusiness, CalendarDays, GraduationCap, MapPin, Users, Wallet
+} from "lucide-react";
+import { ARCHIVE_YEAR } from "../../constants/config";
 import { listEducation } from "../../utils/education";
 import { eventLabel } from "../../utils/event";
 import { formatAge, formatNumber, formatSalary } from "../../utils/format";
@@ -22,7 +25,7 @@ function Stat({ Icon, label, value }) {
   );
 }
 
-export default function DetailContent({ item }) {
+export default function DetailContent({ item, onCompare }) {
   const education = listEducation(item.nama_pendidikan);
   const requirements = listRequirements(item);
 
@@ -34,6 +37,12 @@ export default function DetailContent({ item }) {
         <Stat Icon={Wallet} label="Penghasilan" value={formatSalary(item)} />
         <Stat Icon={GraduationCap} label="Jenis formasi" value={clean(item.jenis_formasi) || "—"} />
       </div>
+
+      {onCompare && (
+        <button type="button" className="detail-compare" onClick={onCompare}>
+          <ArrowLeftRight size={16} /> Bandingkan dengan formasi {ARCHIVE_YEAR}
+        </button>
+      )}
 
       <CompetitionSection item={item} />
       <ScoreSection item={item} />

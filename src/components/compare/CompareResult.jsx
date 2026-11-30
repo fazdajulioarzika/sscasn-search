@@ -5,6 +5,7 @@ import { comparePositions } from "../../utils/compare";
 import { formatNumber } from "../../utils/format";
 import { collator, normalize } from "../../utils/text";
 import Pagination from "../results/Pagination";
+import CompareFocus from "./CompareFocus";
 import CompareSummary from "./CompareSummary";
 import CompareTable, { getOldRatio, STATUS_LABELS } from "./CompareTable";
 
@@ -28,7 +29,7 @@ const SORTS = {
   name: { label: "Nama jabatan A ke Z", compare: byName }
 };
 
-export default function CompareResult({ oldRows, newRows }) {
+export default function CompareResult({ oldRows, newRows, focus, onClearFocus, onBack }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [sort, setSort] = useState("after");
@@ -42,6 +43,26 @@ export default function CompareResult({ oldRows, newRows }) {
   }, [positions, search, status, sort]);
   const pagination = usePagination(visible);
   const showApplicants = positions.some((row) => getOldRatio(row) !== null);
+  const focused = focus && positions.find((row) => row.key === focus.position);
+
+  const competitionNote = showApplicants && (
+    <p className="panel-note">
+      Persaingan dihitung dari pelamar lolos administrasi dibagi kebutuhan {ARCHIVE_YEAR}.
+      Ini bukan perkiraan persaingan {TARGET_YEAR}.
+    </p>
+  );
+
+  // Datang dari tombol Bandingkan: tampilkan satu jabatan saja.
+  if (focused) {
+    return (
+      <section className="results-section">
+        <CompareFocus label={focused.name} onBack={onBack} onShowAll={onClearFocus} />
+        <CompareSummary positions={[focused]} />
+        {competitionNote}
+        <CompareTable rows={[focused]} showApplicants={showApplicants} />
+      </section>
+    );
+  }
 
   return (
     <section className="results-section">
@@ -71,12 +92,7 @@ export default function CompareResult({ oldRows, newRows }) {
       ) : (
         <>
           <p className="panel-note">{formatNumber(visible.length)} jabatan</p>
-          {showApplicants && (
-            <p className="panel-note">
-              Persaingan dihitung dari pelamar lolos administrasi dibagi kebutuhan {ARCHIVE_YEAR}.
-              Ini bukan perkiraan persaingan {TARGET_YEAR}.
-            </p>
-          )}
+          {competitionNote}
           <CompareTable rows={pagination.pageRows} showApplicants={showApplicants} />
           <Pagination {...pagination} onPageChange={pagination.goToPage} />
         </>

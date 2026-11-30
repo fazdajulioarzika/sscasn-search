@@ -202,7 +202,9 @@ async function main() {
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
   const index = [];
-  const usedSlugs = new Set(["index"]);
+  const usedSlugs = new Set(["index", "positions"]);
+  // Daftar jabatan per instansi, untuk tombol Bandingkan di formasi 2026.
+  const positions = [];
   let totalBytes = 0;
   let largest = { bytes: 0, file: "" };
 
@@ -232,6 +234,7 @@ async function main() {
     ]);
 
     write(`${slug}.json`, { agency: name, majors: [...majorIds.keys()], rows });
+    positions.push([name, [...new Set(list.map((f) => f.position))]]);
     index.push({
       name,
       file: `${slug}.json`,
@@ -245,6 +248,7 @@ async function main() {
   }
 
   write("index.json", { agencies: index });
+  write("positions.json", { agencies: positions });
 
   const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(2)} MB`;
   console.log(`Baris CSV dibaca     : ${rowCount}`);

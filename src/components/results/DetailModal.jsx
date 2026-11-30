@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { clean } from "../../utils/text";
 import DetailContent from "./DetailContent";
 
-export default function DetailModal({ item, onClose }) {
+export default function DetailModal({ item, onClose, onCompare }) {
   const dialogRef = useRef(null);
 
   // showModal() mengunci fokus di dalam modal. close() mengembalikan fokus ke kartu.
@@ -43,7 +43,7 @@ export default function DetailModal({ item, onClose }) {
         </button>
       </header>
       <div className="modal-body">
-        <DetailContent item={item} />
+        <DetailContent item={item} onCompare={onCompare} />
       </div>
     </dialog>
   );
