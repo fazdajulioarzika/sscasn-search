@@ -57,6 +57,7 @@ body:has(.donation-modal[open]) {
   color: #66797c;
   font-size: 13px;
   line-height: 1.7;
+  text-align: left;
 }
 .donation-content p:first-of-type {
   margin-bottom: 10px;
