@@ -1,6 +1,6 @@
 import { clean, normalize } from "./text";
 
-const ALL_MAJORS = "Semua Kualifikasi Pendidikan";
+const ALL_MAJORS = "semua jurusan";
 
 // Pisahkan daftar pendidikan pada "/" atau "|", kecuali yang berada di dalam kurung.
 export function splitEducation(value) {
@@ -33,22 +33,17 @@ export function sameEducation(first, second) {
   if (first === second) return true;
   const [firstLevel, ...firstMajor] = first.split(" ");
   const [secondLevel, ...secondMajor] = second.split(" ");
-  const coversAll = [firstMajor, secondMajor].some(
-    (major) => major.join(" ") === ALL_MAJORS
-  );
+  const coversAll = [firstMajor, secondMajor].some((major) => major.join(" ") === ALL_MAJORS);
   return firstLevel === secondLevel && coversAll;
 }
 
-// Daftar prodi tanpa duplikat.
+// Daftar kualifikasi pendidikan tanpa duplikat.
 export function listEducation(value) {
-  const unique = new Map(
-    splitEducation(value).map((name) => [normalize(name), name])
-  );
+  const unique = new Map(splitEducation(value).map((name) => [normalize(name), name]));
   return [...unique.values()];
 }
 
-const isOpenToAll = (list) =>
-  list.some((name) => normalize(name).endsWith(ALL_MAJORS));
+const isOpenToAll = (list) => list.some((name) => normalize(name).endsWith(ALL_MAJORS));
 
 // Nilai untuk pengurutan: "semua jurusan" dianggap paling banyak, data kosong bernilai null.
 export function educationRank(value) {
@@ -58,8 +53,7 @@ export function educationRank(value) {
 }
 
 export function summarizeEducation(list) {
-  if (!isOpenToAll(list)) return `${list.length} Kualifikasi Pendidikan`;
-  return list.length === 1
-    ? "Semua Kualifikasi Pendidikan"
-    : `${list.length} Kualifikasi Pendidikan (ada semua)`;
+  if (!isOpenToAll(list)) return `${list.length} kualifikasi pendidikan`;
+  if (list.length === 1) return "Semua jurusan";
+  return `${list.length} kualifikasi pendidikan (ada semua jurusan)`;
 }

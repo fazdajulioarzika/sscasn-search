@@ -21,7 +21,8 @@ export default function ArchivePage({ agencies, agencyName, onAgencyChange }) {
         />
         {agency && (
           <p className="panel-note">
-            {formatNumber(agency.formations)} formasi, {formatNumber(agency.total)} kebutuhan.
+            {formatNumber(agency.formations)} formasi, {formatNumber(agency.total)} kebutuhan
+            {agency.applicants != null && `, ${formatNumber(agency.applicants)} pelamar`}.
           </p>
         )}
       </section>

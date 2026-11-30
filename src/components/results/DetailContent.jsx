@@ -4,6 +4,7 @@ import { eventLabel } from "../../utils/event";
 import { formatAge, formatNumber, formatSalary } from "../../utils/format";
 import { listRequirements } from "../../utils/requirements";
 import { clean } from "../../utils/text";
+import CompetitionSection from "./CompetitionSection";
 import DetailSection from "./DetailSection";
 import EducationList from "./EducationList";
 import RequirementList from "./RequirementList";
@@ -32,6 +33,8 @@ export default function DetailContent({ item }) {
         <Stat Icon={Wallet} label="Penghasilan" value={formatSalary(item)} />
         <Stat Icon={GraduationCap} label="Jenis formasi" value={clean(item.jenis_formasi) || "—"} />
       </div>
+
+      <CompetitionSection item={item} />
 
       {/* Dua kolom di desktop jika ada persyaratan. */}
       <div className={requirements.length > 0 ? "detail-columns" : undefined}>

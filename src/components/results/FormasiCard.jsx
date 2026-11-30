@@ -4,53 +4,40 @@ import { eventLabel } from "../../utils/event";
 import { formatNumber, formatSalary } from "../../utils/format";
 import { listRequirements } from "../../utils/requirements";
 import { clean } from "../../utils/text";
+import CardCompetition from "./CardCompetition";
 
 export default function FormasiCard({ item, onClick }) {
   const education = listEducation(item.nama_pendidikan);
   const requirements = listRequirements(item);
 
   return (
-    <button
-      type="button"
-      className="formasi-card"
-      aria-haspopup="dialog"
-      onClick={onClick}
-    >
+    <button type="button" className="formasi-card" aria-haspopup="dialog" onClick={onClick}>
       <div className="card-topline">
         <span className="event-tag">{eventLabel(item)}</span>
-        <span className="type-tag">
-          {clean(item.jenis_pengadaan) || "Formasi"}
-        </span>
+        <span className="type-tag">{clean(item.jenis_pengadaan) || "Formasi"}</span>
       </div>
       <h3>{clean(item.nama_jabatan) || "Jabatan tidak tersedia"}</h3>
-      <p className="agency">
-        {clean(item.instansi) || "Instansi tidak tersedia"}
-      </p>
+      <p className="agency">{clean(item.instansi) || "Instansi tidak tersedia"}</p>
       <div className="card-location">
         <MapPin size={15} />
         {clean(item.lokasi_formasi) || "Lokasi tidak dicantumkan"}
       </div>
       <div className="card-bottom">
         <span>{clean(item.jenis_formasi) || "Jenis formasi —"}</span>
-        <strong>
-          {formatNumber(item.jumlah)} <small>kebutuhan</small>
-        </strong>
+        <strong>{formatNumber(item.jumlah)} <small>kebutuhan</small></strong>
       </div>
       <div className="card-salary">
         <Wallet size={14} />
         {formatSalary(item, "Penghasilan tidak dicantumkan")}
       </div>
+      <CardCompetition item={item} />
       {(education.length > 0 || requirements.length > 0) && (
         <div className="card-counts">
           {education.length > 0 && (
-            <span>
-              <GraduationCap size={13} /> {summarizeEducation(education)}
-            </span>
+            <span><GraduationCap size={13} /> {summarizeEducation(education)}</span>
           )}
           {requirements.length > 0 && (
-            <span>
-              <ListChecks size={13} /> {requirements.length} Persyaratan
-            </span>
+            <span><ListChecks size={13} /> {requirements.length} persyaratan</span>
           )}
         </div>
       )}

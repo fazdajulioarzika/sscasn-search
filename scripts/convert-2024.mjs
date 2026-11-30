@@ -1,5 +1,6 @@
 // Ubah CSV formasi CPNS 2024 menjadi JSON per instansi.
-// Pakai: node scripts/convert-2024.mjs "C:/lokasi/data.csv"
+// Pakai: node scripts/convert-2024.mjs "C:/lokasi/data.csv" ["C:/lokasi/raw_cpns_2024.csv"]
+// File kedua (opsional) berisi jumlah pelamar, dicocokkan lewat ID formasi.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,6 +52,30 @@ async function readCsv(file, onRow) {
   if (field !== "" || row.length > 0) endRow();
 }
 
+// Baca jumlah pelamar per ID formasi (kolom formasi_id dan jumlah_ms).
+async function readApplicants(file) {
+  const applicants = new Map();
+  let columns = null;
+
+  await readCsv(file, (cells) => {
+    if (!columns) {
+      const names = cells.map((name) => name.replace(/^\uFEFF/, "").trim());
+      columns = { id: names.indexOf("formasi_id"), count: names.indexOf("jumlah_ms") };
+      if (columns.id < 0 || columns.count < 0) {
+        throw new Error("File pelamar harus punya kolom formasi_id dan jumlah_ms.");
+      }
+      return;
+    }
+
+    const id = (cells[columns.id] ?? "").trim();
+    const text = (cells[columns.count] ?? "").trim();
+    // Nilai 0 sah (belum ada pelamar), sedangkan kosong berarti tidak diketahui.
+    if (id && text !== "" && Number(text) >= 0) applicants.set(id, Number(text));
+  });
+
+  return applicants;
+}
+
 const toNumber = (value) => (Number(value) > 0 ? Number(value) : null);
 
 const toSlug = (name) =>
@@ -62,6 +87,14 @@ async function main() {
     console.error('File CSV tidak ditemukan.\nPakai: node scripts/convert-2024.mjs "lokasi/data.csv"');
     process.exit(1);
   }
+
+  const applicantsInput = process.argv[3];
+  if (applicantsInput && !fs.existsSync(applicantsInput)) {
+    console.error(`File pelamar tidak ditemukan: ${applicantsInput}`);
+    process.exit(1);
+  }
+  // Dibaca sebelum folder hasil dihapus, agar kesalahan tidak merusak data lama.
+  const applicants = applicantsInput ? await readApplicants(applicantsInput) : new Map();
 
   let columns = null;
   let rowCount = 0;
@@ -90,6 +123,7 @@ async function main() {
     let formation = formations.get(id);
     if (!formation) {
       formation = {
+        applicants: applicants.get(id) ?? null,
         agency,
         position: get("position"),
         location: get("location"),
@@ -111,6 +145,11 @@ async function main() {
   });
 
   if (formations.size === 0) throw new Error("Tidak ada data yang terbaca.");
+
+  const matched = [...formations.values()].filter((f) => f.applicants !== null).length;
+  if (applicantsInput && matched === 0) {
+    throw new Error("Tidak ada ID formasi yang cocok dengan file pelamar.");
+  }
 
   const agencies = new Map();
   for (const formation of formations.values()) {
@@ -148,7 +187,7 @@ async function main() {
     };
     const rows = list.map((f) => [
       f.position, f.location, f.category, f.path, f.count,
-      f.disability, f.min, f.max, [...f.majors].map(idOf)
+      f.disability, f.min, f.max, [...f.majors].map(idOf), f.applicants
     ]);
 
     write(`${slug}.json`, { agency: name, majors: [...majorIds.keys()], rows });
@@ -156,7 +195,10 @@ async function main() {
       name,
       file: `${slug}.json`,
       formations: list.length,
-      total: list.reduce((sum, f) => sum + f.count, 0)
+      total: list.reduce((sum, f) => sum + f.count, 0),
+      applicants: list.some((f) => f.applicants !== null)
+        ? list.reduce((sum, f) => sum + (f.applicants ?? 0), 0)
+        : null
     });
   }
 
@@ -167,6 +209,13 @@ async function main() {
   console.log(`Formasi unik         : ${formations.size}`);
   console.log(`Total kebutuhan      : ${index.reduce((sum, a) => sum + a.total, 0)}`);
   console.log(`Instansi             : ${index.length}`);
+  if (applicantsInput) {
+    console.log(`Formasi ada pelamar  : ${matched} dari ${formations.size}`);
+    console.log(`Total pelamar        : ${index.reduce((sum, a) => sum + (a.applicants ?? 0), 0)}`);
+    if (matched < formations.size) {
+      console.log(`PERINGATAN: ${formations.size - matched} formasi tidak punya data pelamar.`);
+    }
+  }
   console.log(`Ukuran hasil         : ${mb(totalBytes)}`);
   console.log(`File terbesar        : ${largest.file} (${mb(largest.bytes)})`);
   if (skipped) console.log(`Baris dilewati       : ${skipped} (tanpa formation_id atau instansi)`);

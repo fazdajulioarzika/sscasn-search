@@ -8,7 +8,7 @@ import { EventNotFound, LoadingState, NoResults } from "./StatusViews";
 
 export default function ResultsSection({
   loading, error, note, hasEventData, availableEvents, pagination,
-  sort, onSortChange, onReload, onResetFilters
+  sort, onSortChange, onReload, onResetFilters, showApplicants
 }) {
   const sectionRef = useRef(null);
   const [selected, setSelected] = useState(null);
@@ -46,7 +46,9 @@ export default function ResultsSection({
   return (
     <section className="results-section" ref={sectionRef}>
       <ResultsHeading loading={loading} total={pagination.totalItems} note={note} />
-      {hasResults && <SortControl sort={sort} onChange={onSortChange} />}
+      {hasResults && (
+        <SortControl sort={sort} onChange={onSortChange} showApplicants={showApplicants} />
+      )}
       {renderContent()}
       {selected && <DetailModal item={selected} onClose={() => setSelected(null)} />}
     </section>

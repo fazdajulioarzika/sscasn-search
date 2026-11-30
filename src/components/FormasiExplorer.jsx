@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useFilters } from "../hooks/useFilters";
 import { usePagination } from "../hooks/usePagination";
 import { useSort } from "../hooks/useSort";
+import { hasApplicants } from "../utils/competition";
 import { filterRows, indexRows } from "../utils/filtering";
 import FilterPanel from "./filters/FilterPanel";
 import ErrorBanner from "./results/ErrorBanner";
@@ -17,6 +18,7 @@ export default function FormasiExplorer({ rows, loading, error, note, availableE
   );
   const { sort, setSort, sortedRows } = useSort(filteredRows);
   const pagination = usePagination(sortedRows);
+  const showApplicants = useMemo(() => rows.some(hasApplicants), [rows]);
 
   return (
     <>
@@ -33,6 +35,7 @@ export default function FormasiExplorer({ rows, loading, error, note, availableE
         onSortChange={setSort}
         onReload={onReload}
         onResetFilters={filters.reset}
+        showApplicants={showApplicants}
       />
     </>
   );

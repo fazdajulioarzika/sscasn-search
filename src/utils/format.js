@@ -18,6 +18,16 @@ function formatRupiah(value) {
   return Number.isFinite(number) ? rupiahFormatter.format(number) : clean(value);
 }
 
+export const formatRatio = (ratio) => (
+  ratio === null ? "—" : ratio.toLocaleString("id-ID", { maximumFractionDigits: 1 })
+);
+
+export function formatPercent(percent) {
+  if (percent === null) return "—";
+  if (percent < 0.1) return "<0,1%";
+  return `${percent.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`;
+}
+
 export function formatSalary(item, fallback = "—") {
   const min = formatRupiah(item.penghasilan_min);
   const max = formatRupiah(item.penghasilan_max);

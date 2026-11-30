@@ -6,15 +6,25 @@ import { formatNumber } from "../../utils/format";
 import { collator, normalize } from "../../utils/text";
 import Pagination from "../results/Pagination";
 import CompareSummary from "./CompareSummary";
-import CompareTable, { STATUS_LABELS } from "./CompareTable";
+import CompareTable, { getOldRatio, STATUS_LABELS } from "./CompareTable";
 
 const byName = (a, b) => collator.compare(a.name, b.name);
+
+// Jabatan tanpa data persaingan selalu di bagian bawah.
+const byRatio = (direction) => (a, b) => {
+  const first = getOldRatio(a);
+  const second = getOldRatio(b);
+  if (first === null || second === null) return Number(first === null) - Number(second === null);
+  return (first - second) * direction;
+};
 
 const SORTS = {
   after: { label: `Kebutuhan ${TARGET_YEAR} terbanyak`, compare: (a, b) => (b.after?.total ?? 0) - (a.after?.total ?? 0) },
   before: { label: `Kebutuhan ${ARCHIVE_YEAR} terbanyak`, compare: (a, b) => (b.before?.total ?? 0) - (a.before?.total ?? 0) },
   up: { label: "Kenaikan terbesar", compare: (a, b) => b.difference - a.difference },
   down: { label: "Penurunan terbesar", compare: (a, b) => a.difference - b.difference },
+  loose: { label: `Persaingan ${ARCHIVE_YEAR} paling longgar`, compare: byRatio(1), needsApplicants: true },
+  tight: { label: `Persaingan ${ARCHIVE_YEAR} paling ketat`, compare: byRatio(-1), needsApplicants: true },
   name: { label: "Nama jabatan A ke Z", compare: byName }
 };
 
@@ -31,6 +41,7 @@ export default function CompareResult({ oldRows, newRows }) {
       .sort((a, b) => SORTS[sort].compare(a, b) || byName(a, b));
   }, [positions, search, status, sort]);
   const pagination = usePagination(visible);
+  const showApplicants = positions.some((row) => getOldRatio(row) !== null);
 
   return (
     <section className="results-section">
@@ -49,7 +60,9 @@ export default function CompareResult({ oldRows, newRows }) {
           {Object.entries(STATUS_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <select aria-label="Urutkan" value={sort} onChange={(event) => setSort(event.target.value)}>
-          {Object.entries(SORTS).map(([key, option]) => <option key={key} value={key}>{option.label}</option>)}
+          {Object.entries(SORTS)
+            .filter(([, option]) => showApplicants || !option.needsApplicants)
+            .map(([key, option]) => <option key={key} value={key}>{option.label}</option>)}
         </select>
       </div>
 
@@ -58,7 +71,13 @@ export default function CompareResult({ oldRows, newRows }) {
       ) : (
         <>
           <p className="panel-note">{formatNumber(visible.length)} jabatan</p>
-          <CompareTable rows={pagination.pageRows} />
+          {showApplicants && (
+            <p className="panel-note">
+              Persaingan dihitung dari pelamar lolos administrasi dibagi kebutuhan {ARCHIVE_YEAR}.
+              Ini bukan perkiraan persaingan {TARGET_YEAR}.
+            </p>
+          )}
+          <CompareTable rows={pagination.pageRows} showApplicants={showApplicants} />
           <Pagination {...pagination} onPageChange={pagination.goToPage} />
         </>
       )}

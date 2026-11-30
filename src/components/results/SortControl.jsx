@@ -6,7 +6,8 @@ const DIRECTION_LABELS = {
   text: { asc: "A ke Z", desc: "Z ke A" }
 };
 
-export default function SortControl({ sort, onChange }) {
+export default function SortControl({ sort, onChange, showApplicants }) {
+  const options = SORT_OPTIONS.filter((item) => showApplicants || !item.needsApplicants);
   const option = SORT_OPTIONS.find((item) => item.key === sort.key);
   const ascending = sort.direction === "asc";
 
@@ -24,7 +25,7 @@ export default function SortControl({ sort, onChange }) {
       <label htmlFor="sort-key">Urutkan</label>
       <select id="sort-key" value={sort.key} onChange={handleSelect}>
         <option value="">Urutan asli data</option>
-        {SORT_OPTIONS.map((item) => (
+        {options.map((item) => (
           <option key={item.key} value={item.key}>{item.label}</option>
         ))}
       </select>

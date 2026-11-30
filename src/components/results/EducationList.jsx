@@ -16,7 +16,7 @@ export default function EducationList({ items }) {
       </ol>
       {items.length > PREVIEW_COUNT && (
         <button type="button" className="text-button" onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Tampilkan lebih sedikit" : `Tampilkan semua (${items.length} prodi)`}
+          {expanded ? "Tampilkan lebih sedikit" : `Tampilkan semua (${items.length} kualifikasi pendidikan)`}
         </button>
       )}
     </DetailSection>

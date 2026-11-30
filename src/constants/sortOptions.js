@@ -1,3 +1,4 @@
+import { getSeatShare } from "../utils/competition";
 import { educationRank } from "../utils/education";
 import { clean, toPositiveNumber } from "../utils/text";
 
@@ -6,46 +7,38 @@ export const SORT_OPTIONS = [
     key: "jumlah",
     label: "Jumlah kebutuhan",
     type: "number",
-    getValue: (item) => toPositiveNumber(item.jumlah),
+    getValue: (item) => toPositiveNumber(item.jumlah)
   },
   {
     key: "pendidikan",
-    label: "Jumlah Kualifikasi Pendidikan",
+    label: "Jumlah kualifikasi pendidikan",
     type: "number",
-    getValue: (item) => educationRank(item.nama_pendidikan),
+    getValue: (item) => educationRank(item.nama_pendidikan)
   },
   {
-    key: "jabatan",
-    label: "Nama jabatan",
-    type: "text",
-    getValue: (item) => clean(item.nama_jabatan),
+    key: "pelamar",
+    label: "Jumlah pelamar",
+    type: "number",
+    needsApplicants: true,
+    getValue: (item) => item.pelamar ?? null
   },
   {
-    key: "instansi",
-    label: "Instansi",
-    type: "text",
-    getValue: (item) => clean(item.instansi),
+    key: "persaingan",
+    label: "Persentase kebutuhan dari pelamar",
+    type: "number",
+    needsApplicants: true,
+    getValue: (item) => getSeatShare(item.pelamar, item.jumlah)
   },
-  {
-    key: "lokasi",
-    label: "Lokasi formasi",
-    type: "text",
-    getValue: (item) => clean(item.lokasi_formasi),
-  },
-  {
-    key: "jenisFormasi",
-    label: "Jenis formasi",
-    type: "text",
-    getValue: (item) => clean(item.jenis_formasi),
-  },
+  { key: "jabatan", label: "Nama jabatan", type: "text", getValue: (item) => clean(item.nama_jabatan) },
+  { key: "instansi", label: "Instansi", type: "text", getValue: (item) => clean(item.instansi) },
+  { key: "lokasi", label: "Lokasi formasi", type: "text", getValue: (item) => clean(item.lokasi_formasi) },
+  { key: "jenisFormasi", label: "Jenis formasi", type: "text", getValue: (item) => clean(item.jenis_formasi) },
   {
     key: "gaji",
     label: "Penghasilan maksimum",
     type: "number",
-    getValue: (item) =>
-      toPositiveNumber(item.penghasilan_max) ??
-      toPositiveNumber(item.penghasilan_min),
-  },
+    getValue: (item) => toPositiveNumber(item.penghasilan_max) ?? toPositiveNumber(item.penghasilan_min)
+  }
 ];
 
 export const DEFAULT_SORT = { key: "", direction: "asc" };
