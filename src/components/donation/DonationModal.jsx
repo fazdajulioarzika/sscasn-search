@@ -30,14 +30,27 @@ export default function DonationModal({ onClose, onDonate }) {
       onClick={handleClick}
     >
       <div className="donation-content">
-        <button type="button" className="donation-close" aria-label="Tutup" onClick={onClose}>
+        <button
+          type="button"
+          className="donation-close"
+          aria-label="Tutup"
+          onClick={onClose}
+        >
           <X size={18} />
         </button>
-        <span className="donation-icon"><Heart size={24} /></span>
+        <span className="donation-icon">
+          <Heart size={24} />
+        </span>
         <h2 id="donation-title">Dukung FormasiFinder</h2>
         <p>
-          Web ini gratis dan bukan situs resmi BKN. Kalau terbantu, Anda bisa mentraktir
-          untuk biaya domain dan pengembangan fitur. Donasi bersifat sukarela.
+          FormasiFinder membantu Anda mencari formasi CASN 2026, melihat
+          kualifikasi pendidikan dan persyaratannya, serta membandingkannya
+          dengan data CPNS 2024, termasuk tingkat persaingan dan nilai SKD.
+        </p>
+        <p>
+          Layanan ini gratis dan bukan situs resmi BKN. Jika merasa terbantu,
+          Anda dapat memberikan dukungan sukarela untuk biaya domain dan
+          pengembangan fitur. Terima kasih.
         </p>
         <button type="button" className="donation-primary" onClick={onDonate}>
           Traktir lewat Trakteer
