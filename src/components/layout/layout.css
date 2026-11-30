@@ -1,0 +1,14 @@
+/* Header menempel di atas saat halaman digulir. */
+header.topbar { position: sticky; top: 0; z-index: 100; gap: 16px; }
+.topbar .view-tabs { flex-wrap: nowrap; padding: 0; }
+/* Saat pindah halaman hasil, judul tidak tertutup header. */
+main .results-section { scroll-margin-top: 88px; }
+.footer-credit { flex-shrink: 0; color: #52706c; white-space: nowrap; }
+
+/* Layar sempit: menu pindah ke baris kedua. */
+@media (max-width: 900px) {
+  header.topbar { flex-wrap: wrap; row-gap: 9px; height: auto; padding-top: 10px; padding-bottom: 10px; }
+  .topbar .view-tabs { order: 1; width: 100%; gap: 6px; }
+  .topbar .view-tabs button { flex: 1; padding: 8px 6px; white-space: nowrap; }
+  main .results-section { scroll-margin-top: 124px; }
+}

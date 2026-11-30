@@ -10,7 +10,7 @@ import FormasiExplorer from "./components/FormasiExplorer";
 import Footer from "./components/layout/Footer";
 import Hero from "./components/layout/Hero";
 import Topbar from "./components/layout/Topbar";
-import ViewTabs from "./components/layout/ViewTabs";
+import Donation from "./components/donation/Donation";
 
 export default function App() {
   const { data, loading, error, lastUpdated, reload } = useFormasi();
@@ -31,7 +31,11 @@ export default function App() {
             rows={eventRows}
             loading={loading}
             error={error}
-            note={lastUpdated ? `Data diperbarui ${formatTime(lastUpdated)}` : "Mengambil data dari sumber API."}
+            note={
+              lastUpdated
+                ? `Data diperbarui ${formatTime(lastUpdated)}`
+                : "Mengambil data dari sumber API."
+            }
             availableEvents={availableEvents}
             onReload={reload}
           />
@@ -40,30 +44,42 @@ export default function App() {
     }
 
     if (!archive.data) {
-      return <div className="page-gap"><ArchiveStatus loading={archive.loading} error={archive.error} /></div>;
+      return (
+        <div className="page-gap">
+          <ArchiveStatus loading={archive.loading} error={archive.error} />
+        </div>
+      );
     }
 
     const shared = {
       agencies: archive.data,
       agencyName: archiveAgency,
-      onAgencyChange: setArchiveAgency
+      onAgencyChange: setArchiveAgency,
     };
 
     return view === "archive" ? (
       <ArchivePage {...shared} />
     ) : (
-      <ComparePage {...shared} currentRows={eventRows} loading={loading} error={error} />
+      <ComparePage
+        {...shared}
+        currentRows={eventRows}
+        loading={loading}
+        error={error}
+      />
     );
   };
 
   return (
     <div className="app-shell">
-      <Topbar loading={loading} onRefresh={reload} />
-      <main>
-        <ViewTabs active={view} onChange={setView} />
-        {renderView()}
-      </main>
+      <Topbar
+        loading={loading}
+        onRefresh={reload}
+        view={view}
+        onViewChange={setView}
+      />
+      <main>{renderView()}</main>
       <Footer />
+      <Donation />
     </div>
   );
 }

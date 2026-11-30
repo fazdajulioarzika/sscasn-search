@@ -14,6 +14,9 @@ export default function Footer() {
         (<a href="/lisensi-data-pelamar.txt" target="_blank" rel="noreferrer">lisensi MIT</a>),
         bersumber dari SSCASN. Bukan situs resmi BKN. Periksa informasi resmi sebelum mendaftar.
       </span>
+      <span className="footer-credit">
+        Dibuat oleh <strong>fazdajulio</strong>
+      </span>
     </footer>
   );
 }
