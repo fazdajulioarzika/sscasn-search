@@ -1,5 +1,5 @@
-import { clean, toPositiveNumber } from "../utils/text";
 import { educationRank } from "../utils/education";
+import { clean, toPositiveNumber } from "../utils/text";
 
 export const SORT_OPTIONS = [
   {
@@ -10,7 +10,7 @@ export const SORT_OPTIONS = [
   },
   {
     key: "pendidikan",
-    label: "Jumlah kualifikasi pendidikan",
+    label: "Jumlah Kualifikasi Pendidikan",
     type: "number",
     getValue: (item) => educationRank(item.nama_pendidikan),
   },

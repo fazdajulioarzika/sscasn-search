@@ -1,51 +1,67 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { useArchiveIndex } from "./hooks/useArchive";
 import { useFormasi } from "./hooks/useFormasi";
-import { useFilters } from "./hooks/useFilters";
-import { useSort } from "./hooks/useSort";
-import { usePagination } from "./hooks/usePagination";
-import { filterRows, indexRows } from "./utils/filtering";
 import { isTargetEvent, listEvents } from "./utils/event";
-import Topbar from "./components/layout/Topbar";
-import Hero from "./components/layout/Hero";
+import { formatTime } from "./utils/format";
+import ArchivePage from "./components/archive/ArchivePage";
+import ArchiveStatus from "./components/archive/ArchiveStatus";
+import ComparePage from "./components/compare/ComparePage";
+import FormasiExplorer from "./components/FormasiExplorer";
 import Footer from "./components/layout/Footer";
-import FilterPanel from "./components/filters/FilterPanel";
-import ResultsSection from "./components/results/ResultsSection";
-import ErrorBanner from "./components/results/ErrorBanner";
+import Hero from "./components/layout/Hero";
+import Topbar from "./components/layout/Topbar";
+import ViewTabs from "./components/layout/ViewTabs";
 
 export default function App() {
   const { data, loading, error, lastUpdated, reload } = useFormasi();
-  const filters = useFilters();
+  const archive = useArchiveIndex();
+  const [view, setView] = useState("current");
+  // Instansi arsip dipakai bersama oleh tab arsip dan perbandingan.
+  const [archiveAgency, setArchiveAgency] = useState(null);
 
   const eventRows = useMemo(() => data.filter(isTargetEvent), [data]);
   const availableEvents = useMemo(() => listEvents(data), [data]);
-  const indexedRows = useMemo(() => indexRows(eventRows), [eventRows]);
-  const filteredRows = useMemo(
-    () => filterRows(indexedRows, filters.applied).map((row) => row.item),
-    [indexedRows, filters.applied]
-  );
 
-  const { sort, setSort, sortedRows } = useSort(filteredRows);
-  const pagination = usePagination(sortedRows);
+  const renderView = () => {
+    if (view === "current") {
+      return (
+        <>
+          <Hero />
+          <FormasiExplorer
+            rows={eventRows}
+            loading={loading}
+            error={error}
+            note={lastUpdated ? `Data diperbarui ${formatTime(lastUpdated)}` : "Mengambil data dari sumber API."}
+            availableEvents={availableEvents}
+            onReload={reload}
+          />
+        </>
+      );
+    }
+
+    if (!archive.data) {
+      return <div className="page-gap"><ArchiveStatus loading={archive.loading} error={archive.error} /></div>;
+    }
+
+    const shared = {
+      agencies: archive.data,
+      agencyName: archiveAgency,
+      onAgencyChange: setArchiveAgency
+    };
+
+    return view === "archive" ? (
+      <ArchivePage {...shared} />
+    ) : (
+      <ComparePage {...shared} currentRows={eventRows} loading={loading} error={error} />
+    );
+  };
 
   return (
     <div className="app-shell">
       <Topbar loading={loading} onRefresh={reload} />
       <main>
-        <Hero />
-        <FilterPanel rows={indexedRows} filters={filters} loading={loading} />
-        {error && <ErrorBanner message={error} onRetry={reload} />}
-        <ResultsSection
-          loading={loading}
-          error={error}
-          lastUpdated={lastUpdated}
-          hasEventData={eventRows.length > 0}
-          availableEvents={availableEvents}
-          pagination={pagination}
-          sort={sort}
-          onSortChange={setSort}
-          onReload={reload}
-          onResetFilters={filters.reset}
-        />
+        <ViewTabs active={view} onChange={setView} />
+        {renderView()}
       </main>
       <Footer />
     </div>

@@ -1,7 +1,7 @@
 import { BriefcaseBusiness, CalendarDays, GraduationCap, MapPin, Users, Wallet } from "lucide-react";
 import { listEducation } from "../../utils/education";
 import { eventLabel } from "../../utils/event";
-import { formatNumber, formatSalary } from "../../utils/format";
+import { formatAge, formatNumber, formatSalary } from "../../utils/format";
 import { listRequirements } from "../../utils/requirements";
 import { clean } from "../../utils/text";
 import DetailSection from "./DetailSection";
@@ -28,7 +28,7 @@ export default function DetailContent({ item }) {
     <>
       <div className="detail-stats">
         <Stat Icon={Users} label="Kebutuhan" value={`${formatNumber(item.jumlah)} orang`} />
-        <Stat Icon={CalendarDays} label="Rentang usia" value={`${item.usia_min ?? "—"} – ${item.usia_max ?? "—"} tahun`} />
+        <Stat Icon={CalendarDays} label="Rentang usia" value={formatAge(item)} />
         <Stat Icon={Wallet} label="Penghasilan" value={formatSalary(item)} />
         <Stat Icon={GraduationCap} label="Jenis formasi" value={clean(item.jenis_formasi) || "—"} />
       </div>
@@ -56,6 +56,7 @@ export default function DetailContent({ item }) {
       <div className="detail-meta">
         <span>{eventLabel(item)}</span>
         <span>{clean(item.jenis_pengadaan)}</span>
+        {item.boleh_disabilitas && <span>Terbuka untuk penyandang disabilitas</span>}
       </div>
     </>
   );

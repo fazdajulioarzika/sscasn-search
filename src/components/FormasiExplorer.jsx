@@ -1,0 +1,39 @@
+import { useMemo } from "react";
+import { useFilters } from "../hooks/useFilters";
+import { usePagination } from "../hooks/usePagination";
+import { useSort } from "../hooks/useSort";
+import { filterRows, indexRows } from "../utils/filtering";
+import FilterPanel from "./filters/FilterPanel";
+import ErrorBanner from "./results/ErrorBanner";
+import ResultsSection from "./results/ResultsSection";
+
+// Filter, urutan, dan daftar hasil. Dipakai untuk data 2026 maupun arsip.
+export default function FormasiExplorer({ rows, loading, error, note, availableEvents, onReload }) {
+  const filters = useFilters();
+  const indexedRows = useMemo(() => indexRows(rows), [rows]);
+  const filteredRows = useMemo(
+    () => filterRows(indexedRows, filters.applied).map((row) => row.item),
+    [indexedRows, filters.applied]
+  );
+  const { sort, setSort, sortedRows } = useSort(filteredRows);
+  const pagination = usePagination(sortedRows);
+
+  return (
+    <>
+      <FilterPanel rows={indexedRows} filters={filters} loading={loading} />
+      {error && <ErrorBanner message={error} onRetry={onReload} />}
+      <ResultsSection
+        loading={loading}
+        error={error}
+        note={note}
+        hasEventData={rows.length > 0}
+        availableEvents={availableEvents}
+        pagination={pagination}
+        sort={sort}
+        onSortChange={setSort}
+        onReload={onReload}
+        onResetFilters={filters.reset}
+      />
+    </>
+  );
+}

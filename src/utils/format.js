@@ -25,5 +25,10 @@ export function formatSalary(item, fallback = "—") {
   return min || max || fallback;
 }
 
+export function formatAge({ usia_min: min, usia_max: max }) {
+  if (min == null && max == null) return "—";
+  return `${min ?? "—"} – ${max ?? "—"} tahun`;
+}
+
 export const formatTime = (date) =>
   date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });

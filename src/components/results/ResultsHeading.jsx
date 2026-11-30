@@ -1,16 +1,12 @@
-import { formatNumber, formatTime } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 
-export default function ResultsHeading({ loading, total, lastUpdated }) {
+export default function ResultsHeading({ loading, total, note }) {
   return (
     <div className="results-heading">
       <div>
         <span className="eyebrow">HASIL PENCARIAN</span>
         <h2>{loading ? "Memuat formasi..." : `${formatNumber(total)} formasi ditemukan`}</h2>
-        <p>
-          {lastUpdated
-            ? `Data diperbarui ${formatTime(lastUpdated)}`
-            : "Mengambil data dari sumber API."}
-        </p>
+        <p>{note}</p>
       </div>
       <div className="result-count">
         <strong>{formatNumber(total)}</strong>

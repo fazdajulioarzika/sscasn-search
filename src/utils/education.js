@@ -4,6 +4,9 @@ const ALL_MAJORS = "Semua Kualifikasi Pendidikan";
 
 // Pisahkan daftar pendidikan pada "/" atau "|", kecuali yang berada di dalam kurung.
 export function splitEducation(value) {
+  // Data arsip sudah berbentuk daftar.
+  if (Array.isArray(value)) return value.map(clean).filter(Boolean);
+
   const parts = [];
   let depth = 0;
   let current = "";
@@ -57,6 +60,6 @@ export function educationRank(value) {
 export function summarizeEducation(list) {
   if (!isOpenToAll(list)) return `${list.length} Kualifikasi Pendidikan`;
   return list.length === 1
-    ? "Semua Kualifikasi Pendidikan (ada semua jurusan)"
-    : `${list.length} Kualifikasi Pendidikan (ada semua jurusan)`;
+    ? "Semua Kualifikasi Pendidikan"
+    : `${list.length} Kualifikasi Pendidikan (ada semua)`;
 }
