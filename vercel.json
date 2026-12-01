@@ -2,13 +2,28 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/bkn-api/event",
+      "destination": "https://api-rekrutmen.bkn.go.id/portal/api/event"
+    },
+    {
+      "source": "/bkn-api/spf/:id",
+      "destination": "https://api-rekrutmen.bkn.go.id/portal/api/spf/:id"
+    },
+    {
       "source": "/bkn-api/api/formasi",
       "destination": "https://api-rekrutmen.bkn.go.id/portal/api/spf"
     }
   ],
   "headers": [
     {
-      "source": "/bkn-api/api/formasi",
+      "source": "/bkn-api/event",
+      "headers": [
+        { "key": "x-vercel-enable-rewrite-caching", "value": "1" },
+        { "key": "CDN-Cache-Control", "value": "max-age=900" }
+      ]
+    },
+    {
+      "source": "/bkn-api/spf/:id",
       "headers": [
         { "key": "x-vercel-enable-rewrite-caching", "value": "1" },
         { "key": "CDN-Cache-Control", "value": "max-age=900" }
