@@ -6,14 +6,11 @@
 // Pilihan tambahan:
 //   --waktu "2026-12-01 06:46"   waktu pengambilan data (WIB)
 //   --paksa                      tetap simpan walau datanya jauh lebih sedikit
-import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFile, stat } from "node:fs/promises";
+import { BACKUP_FILE, checkAgainstPrevious, compress, parseWib, writeAll } from "./cadangan-lib.mjs";
 
 const SOURCE_URL = "https://api-rekrutmen.bkn.go.id/portal/api/spf";
 const TARGET_YEAR = "2026";
-const MIN_RATIO = 0.8; // Batas aman dibanding cadangan sebelumnya.
-const OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/cadangan/formasi-2026.json");
 
 function readArguments(args) {
   const options = { file: null, time: null, force: false };
@@ -62,60 +59,27 @@ function parseRows(text) {
   return rows;
 }
 
-// Nilai yang berulang (instansi, persyaratan, dll.) cukup disimpan sekali.
-function compress(rows) {
-  const keys = [...new Set(rows.flatMap((row) => Object.keys(row)))];
-  const columns = keys.map(() => ({ values: [], codes: new Map() }));
-  const encoded = rows.map((row) => keys.map((key, i) => {
-    const value = row[key] ?? null;
-    const id = JSON.stringify(value);
-    const { values, codes } = columns[i];
-    if (!codes.has(id)) codes.set(id, values.push(value) - 1);
-    return codes.get(id);
-  }));
-  return { keys, values: columns.map((column) => column.values), rows: encoded };
-}
-
-async function previousCount() {
-  try {
-    return JSON.parse(await readFile(OUTPUT, "utf8")).rows.length;
-  } catch {
-    return 0;
-  }
-}
-
 async function main() {
   const { file, time, force } = readArguments(process.argv.slice(2));
 
   let fetchedAt = file ? (await stat(file)).mtime : new Date();
-  if (time !== null) {
-    fetchedAt = new Date(`${time.trim().replace(" ", "T")}:00+07:00`);
-    if (Number.isNaN(fetchedAt.getTime())) throw new Error('Format --waktu harus "2026-12-01 06:46".');
-  }
+  if (time !== null) fetchedAt = parseWib(time);
 
   const rows = parseRows(file ? await readFile(file, "utf8") : await download());
-  const before = await previousCount();
-  if (!force && rows.length < before * MIN_RATIO) {
-    throw new Error(
-      `Data baru hanya ${rows.length} formasi, cadangan lama ${before}. ` +
-      "Cadangan lama dipertahankan. Tambahkan --paksa jika data baru memang benar."
-    );
-  }
+  const before = await checkAgainstPrevious(rows.length, force);
 
   const output = JSON.stringify({
     fetchedAt: fetchedAt.toISOString(),
     source: SOURCE_URL,
     ...compress(rows)
   });
-  await mkdir(dirname(OUTPUT), { recursive: true });
-  await writeFile(`${OUTPUT}.tmp`, output);
-  await rename(`${OUTPUT}.tmp`, OUTPUT);
+  await writeAll([[BACKUP_FILE, output]]);
 
   console.log(`Formasi tersimpan : ${rows.length} (sebelumnya ${before})`);
   console.log(`Jumlah instansi   : ${new Set(rows.map((row) => row.instansi)).size}`);
   console.log(`Waktu data        : ${fetchedAt.toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB`);
   console.log(`Ukuran file       : ${(Buffer.byteLength(output) / 1e6).toFixed(2)} MB`);
-  console.log(`Disimpan di       : ${OUTPUT}`);
+  console.log(`Disimpan di       : ${BACKUP_FILE}`);
 }
 
 main().catch((error) => {

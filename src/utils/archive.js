@@ -3,8 +3,15 @@ import { ARCHIVE_YEAR } from "../constants/config";
 // Urutan nilai mengikuti SCORE_COLUMNS di scripts/convert-2024.mjs.
 function decodeScore(values) {
   if (!values) return null;
-  const [participants, passed, entryMin, entryMedian, entryMax, passMin, passMedian, finalMin] = values;
-  return { participants, passed, entryMin, entryMedian, entryMax, passMin, passMedian, finalMin };
+  const [
+    participants, passed, entryMin, entryMedian, entryMax, passMin, passMedian, finalMin,
+    // Kolom tambahan, tidak ada pada data lama.
+    passMax = null, skbMin = null, skbMedian = null, skbMax = null
+  ] = values;
+  return {
+    participants, passed, entryMin, entryMedian, entryMax, passMin, passMedian, finalMin,
+    passMax, skbMin, skbMedian, skbMax
+  };
 }
 
 // Ubah baris ringkas dari file JSON menjadi bentuk yang sama dengan data API.

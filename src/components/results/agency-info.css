@@ -1,0 +1,16 @@
+.detail-section .agency-warning { margin-bottom: 10px; padding: 9px 11px; border: 1px solid #f3dca4; border-radius: 9px; background: #fff9e9; color: #7a5a14; font-size: 11px; line-height: 1.6; }
+.agency-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--primary); font-size: 12px; font-weight: 700; }
+.agency-details { margin-top: 12px; border: 1px solid var(--primary-border); border-radius: 10px; }
+.agency-details summary { padding: 11px 13px; color: var(--primary); font-size: 12px; font-weight: 700; cursor: pointer; }
+.agency-details summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.agency-block { padding: 11px 13px; border-top: 1px solid #edf1f0; overflow-wrap: anywhere; }
+.agency-block h4 { margin: 0 0 6px; color: #243e41; font-size: 12px; }
+.agency-block p, .agency-block li { margin: 0; color: #536265; font-size: 12px; line-height: 1.65; }
+.agency-block ul { margin: 0; padding-left: 18px; }
+.agency-block li + li { margin-top: 4px; }
+.agency-schedule { margin: 0; font-size: 12px; }
+.agency-schedule div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 3px 0; }
+.agency-schedule dt { color: #536265; }
+.agency-schedule dd { margin: 0; color: #243e41; font-weight: 700; }
+.detail-section .source-note, .source-note { margin: 14px 0 0; padding: 10px 12px; border: 1px solid #f3dca4; border-radius: 9px; background: #fff9e9; color: #7a5a14; font-size: 11px; line-height: 1.6; }
+.source-tag { display: inline-block; margin: 0 0 10px; padding: 4px 8px; border: 1px solid #f3dca4; border-radius: 6px; background: #fff9e9; color: #7a5a14; font-size: 10px; font-weight: 700; }

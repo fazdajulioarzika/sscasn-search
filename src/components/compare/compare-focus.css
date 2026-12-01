@@ -4,3 +4,5 @@
 .compare-focus-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .compare-focus-actions button { height: 36px; padding: 0 14px; border: 1px solid var(--primary); border-radius: 8px; background: #fff; color: var(--primary); font-size: 12px; font-weight: 700; cursor: pointer; }
 .compare-focus-actions button:first-child { background: var(--primary); color: #fff; }
+.compare-scores { margin-top: 18px; }
+@media (max-width: 600px) { .compare-scores.score-group dl { grid-template-columns: 1fr; } }

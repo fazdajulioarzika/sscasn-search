@@ -24,8 +24,11 @@ export default function ScoreSection({ item }) {
   const score = item.nilai;
   if (!score) return null;
 
+  const hasSkb = score.skbMin !== null;
+  const title = `Nilai ${hasSkb ? "SKD dan SKB" : "SKD"} ${ARCHIVE_YEAR}`;
+
   return (
-    <DetailSection Icon={ClipboardList} title={`Nilai SKD ${ARCHIVE_YEAR}`}>
+    <DetailSection Icon={ClipboardList} title={title}>
       {hasOutsideParticipants(item) && (
         <p className="score-warning">
           Peserta SKB ({formatNumber(score.participants)}) lebih banyak dari pelamar formasi ini
@@ -49,6 +52,16 @@ export default function ScoreSection({ item }) {
           ["Nilai akhir terendah", formatScore(score.finalMin)]
         ]}
       />
+      {hasSkb && (
+        <ScoreGroup
+          title="SKB peserta yang lulus akhir (skala 0–100)"
+          items={[
+            ["SKB terendah", formatScore(score.skbMin)],
+            ["SKB tengah (median)", formatScore(score.skbMedian)],
+            ["SKB tertinggi", formatScore(score.skbMax)]
+          ]}
+        />
+      )}
       <p className="competition-note">
         Nilai akhir adalah gabungan SKD dan SKB. Angka di atas hasil seleksi {ARCHIVE_YEAR},
         bukan ambang batas {TARGET_YEAR}.

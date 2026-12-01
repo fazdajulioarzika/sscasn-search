@@ -95,6 +95,10 @@ const SCORE_COLUMNS = [
   "skd_tertinggi_peserta_skb", "skd_terendah_lulus", "skd_median_lulus",
   "nilai_akhir_terendah_lulus"
 ];
+// Kolom opsional: file nilai versi lama belum memilikinya.
+const EXTRA_SCORE_COLUMNS = [
+  "skd_tertinggi_lulus", "skb_terendah_lulus", "skb_median_lulus", "skb_tertinggi_lulus"
+];
 
 const SCORE_FILE = {
   label: "nilai SKD",
@@ -102,7 +106,10 @@ const SCORE_FILE = {
   columns: SCORE_COLUMNS,
   toValue: (get) => {
     // Kolom kosong (misalnya belum ada yang lulus) disimpan sebagai null.
-    const values = SCORE_COLUMNS.map((name) => (get(name) === "" ? null : Number(get(name))));
+    const read = (name) => (get(name) === "" ? null : Number(get(name)));
+    const values = SCORE_COLUMNS.map(read);
+    const extra = EXTRA_SCORE_COLUMNS.map(read);
+    if (extra.some((value) => value !== null)) values.push(...extra);
     return values[2] > 0 ? values : null;
   }
 };
@@ -264,6 +271,10 @@ async function main() {
   }
   if (scoresInput) {
     console.log(`Formasi ada nilai SKD: ${scored} dari ${formations.size}`);
+    const withSkb = [...formations.values()].filter((f) => f.score?.length > SCORE_COLUMNS.length).length;
+    console.log(withSkb
+      ? `Formasi ada nilai SKB: ${withSkb}`
+      : "Nilai SKB tidak ada di file nilai. Buat ulang dengan ekspor_nilai_skd.py versi baru.");
   }
   console.log(`Ukuran hasil         : ${mb(totalBytes)}`);
   console.log(`File terbesar        : ${largest.file} (${mb(largest.bytes)})`);

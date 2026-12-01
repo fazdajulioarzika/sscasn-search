@@ -7,6 +7,7 @@ import { listRequirements } from "../../utils/requirements";
 import { clean } from "../../utils/text";
 import CardCompetition from "./CardCompetition";
 import CardScore from "./CardScore";
+import "./agency-info.css";
 
 export default function FormasiCard({ item, onClick, hasCompare }) {
   const education = listEducation(item.nama_pendidikan);
@@ -20,6 +21,7 @@ export default function FormasiCard({ item, onClick, hasCompare }) {
       </div>
       <h3>{clean(item.nama_jabatan) || "Jabatan tidak tersedia"}</h3>
       <p className="agency">{clean(item.instansi) || "Instansi tidak tersedia"}</p>
+      {item.sumber_pengumuman && <span className="source-tag">Dari pengumuman instansi</span>}
       <div className="card-location">
         <MapPin size={15} />
         {clean(item.lokasi_formasi) || "Lokasi tidak dicantumkan"}

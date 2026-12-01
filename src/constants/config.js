@@ -14,3 +14,6 @@ export const MAX_SUGGESTIONS = 50;
 // Data arsip hasil scripts/convert-2024.mjs (folder public/data/2024).
 export const ARCHIVE_URL = "/data/2024";
 export const ARCHIVE_YEAR = "2024";
+// Data tambahan 2026 hasil scripts/impor-mbnug.mjs.
+export const EXTRA_ROWS_URL = "/data/2026/tambahan-pengumuman.json";
+export const AGENCY_INFO_URL = "/data/2026/instansi.json";

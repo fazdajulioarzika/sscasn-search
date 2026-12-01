@@ -6,6 +6,7 @@ import { formatNumber } from "../../utils/format";
 import { collator, normalize } from "../../utils/text";
 import Pagination from "../results/Pagination";
 import CompareFocus from "./CompareFocus";
+import CompareScores from "./CompareScores";
 import CompareSummary from "./CompareSummary";
 import CompareTable, { getOldRatio, STATUS_LABELS } from "./CompareTable";
 
@@ -60,6 +61,7 @@ export default function CompareResult({ oldRows, newRows, focus, onClearFocus, o
         <CompareSummary positions={[focused]} />
         {competitionNote}
         <CompareTable rows={[focused]} showApplicants={showApplicants} />
+        <CompareScores rows={oldRows.filter((row) => normalize(row.nama_jabatan) === focused.key)} />
       </section>
     );
   }

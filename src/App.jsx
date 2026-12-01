@@ -1,9 +1,13 @@
 import { useMemo } from "react";
 import { useArchiveIndex, usePositionIndex } from "./hooks/useArchive";
 import { useFormasi } from "./hooks/useFormasi";
+import { useJson } from "./hooks/useJson";
 import { useViews } from "./hooks/useViews";
+import { EXTRA_ROWS_URL } from "./constants/config";
+import { decodeBackup } from "./utils/backup";
 import { isTargetEvent, listEvents } from "./utils/event";
 import { formatDateTimeWib, formatTime } from "./utils/format";
+import { mergeExtraRows } from "./utils/extraRows";
 import { findCompareTarget } from "./utils/matching";
 import ArchivePage from "./components/archive/ArchivePage";
 import ArchiveStatus from "./components/archive/ArchiveStatus";
@@ -24,8 +28,11 @@ export default function App() {
     changeView, openCompare, backToCurrent, clearFocus
   } = useViews();
 
-  const eventRows = useMemo(() => data.filter(isTargetEvent), [data]);
-  const availableEvents = useMemo(() => listEvents(data), [data]);
+  const extra = useJson(EXTRA_ROWS_URL, decodeBackup);
+  const allRows = useMemo(() => mergeExtraRows(data, extra.data?.rows), [data, extra.data]);
+
+  const eventRows = useMemo(() => allRows.filter(isTargetEvent), [allRows]);
+  const availableEvents = useMemo(() => listEvents(allRows), [allRows]);
 
   let note = "Mengambil data dari sumber API.";
   if (backupTime) note = `Data cadangan per ${formatDateTimeWib(backupTime)}`;

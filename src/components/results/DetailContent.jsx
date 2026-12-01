@@ -7,6 +7,7 @@ import { eventLabel } from "../../utils/event";
 import { formatAge, formatNumber, formatSalary } from "../../utils/format";
 import { listRequirements } from "../../utils/requirements";
 import { clean } from "../../utils/text";
+import AgencyInfoSection from "./AgencyInfoSection";
 import CompetitionSection from "./CompetitionSection";
 import DetailSection from "./DetailSection";
 import EducationList from "./EducationList";
@@ -44,6 +45,14 @@ export default function DetailContent({ item, onCompare }) {
         </button>
       )}
 
+      {item.sumber_pengumuman && (
+        <p className="source-note">
+          Formasi ini diambil dari dokumen pengumuman instansi, bukan dari data portal BKN.
+          Rentang usia dan daftar persyaratan per formasi tidak dicantumkan.
+          Sumber: {item.sumber_pengumuman}.
+        </p>
+      )}
+
       <CompetitionSection item={item} />
       <ScoreSection item={item} />
 
@@ -66,6 +75,8 @@ export default function DetailContent({ item, onCompare }) {
           </div>
         )}
       </div>
+
+      <AgencyInfoSection item={item} />
 
       <div className="detail-meta">
         <span>{eventLabel(item)}</span>
