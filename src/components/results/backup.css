@@ -1,0 +1,14 @@
+.backup-banner { display: flex; align-items: center; gap: 12px; margin: 16px 0; padding: 14px 17px; border: 1px solid #f3dca4; border-radius: 12px; background: #fff9e9; color: #92620a; }
+/* Hero tidak lagi menempel pada header, jadi sudut atasnya ikut dibulatkan. */
+.backup-banner + div > .hero { border-radius: 22px; }
+.backup-banner svg { flex-shrink: 0; }
+.backup-banner div { flex: 1; }
+.backup-banner strong { font-size: 13px; }
+.backup-banner p { margin: 3px 0 0; color: #7a6434; font-size: 12px; line-height: 1.6; }
+.backup-banner button { flex-shrink: 0; height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #92620a; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.live-dot.is-backup { background: #d9930d; box-shadow: 0 0 0 4px #fdf0d2; }
+@media (max-width: 600px) {
+  .backup-banner { flex-wrap: wrap; align-items: flex-start; }
+  .backup-banner div { flex-basis: calc(100% - 32px); }
+  .backup-banner button { width: 100%; }
+}

@@ -3,7 +3,7 @@ import { useArchiveIndex, usePositionIndex } from "./hooks/useArchive";
 import { useFormasi } from "./hooks/useFormasi";
 import { useViews } from "./hooks/useViews";
 import { isTargetEvent, listEvents } from "./utils/event";
-import { formatTime } from "./utils/format";
+import { formatDateTimeWib, formatTime } from "./utils/format";
 import { findCompareTarget } from "./utils/matching";
 import ArchivePage from "./components/archive/ArchivePage";
 import ArchiveStatus from "./components/archive/ArchiveStatus";
@@ -13,9 +13,10 @@ import FormasiExplorer from "./components/FormasiExplorer";
 import Footer from "./components/layout/Footer";
 import Hero from "./components/layout/Hero";
 import Topbar from "./components/layout/Topbar";
+import BackupBanner from "./components/results/BackupBanner";
 
 export default function App() {
-  const { data, loading, error, lastUpdated, reload } = useFormasi();
+  const { data, loading, error, lastUpdated, backupTime, reload } = useFormasi();
   const archive = useArchiveIndex();
   const positionIndex = usePositionIndex();
   const {
@@ -25,6 +26,11 @@ export default function App() {
 
   const eventRows = useMemo(() => data.filter(isTargetEvent), [data]);
   const availableEvents = useMemo(() => listEvents(data), [data]);
+
+  let note = "Mengambil data dari sumber API.";
+  if (backupTime) note = `Data cadangan per ${formatDateTimeWib(backupTime)}`;
+  else if (lastUpdated) note = `Data diperbarui ${formatTime(lastUpdated)}`;
+  const showBackup = Boolean(backupTime) && !loading;
 
   // Tampilan yang memakai data arsip.
   const renderArchiveView = () => {
@@ -57,11 +63,15 @@ export default function App() {
     <div className="app-shell">
       <Topbar
         loading={loading}
+        isBackup={showBackup}
         onRefresh={reload}
         view={view}
         onViewChange={changeView}
       />
       <main>
+        {showBackup && view !== "archive" && (
+          <BackupBanner time={backupTime} onRetry={reload} />
+        )}
         {/* Tetap terpasang saat membuka perbandingan, agar filter dan halaman tidak hilang. */}
         {view !== "archive" && (
           <div hidden={view !== "current"}>
@@ -70,7 +80,7 @@ export default function App() {
               rows={eventRows}
               loading={loading}
               error={error}
-              note={lastUpdated ? `Data diperbarui ${formatTime(lastUpdated)}` : "Mengambil data dari sumber API."}
+              note={note}
               availableEvents={availableEvents}
               onReload={reload}
               getCompareTarget={(item) => findCompareTarget(positionIndex.data, item)}

@@ -49,3 +49,8 @@ export function formatAge({ usia_min: min, usia_max: max }) {
 
 export const formatTime = (date) =>
   date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+export const formatDateTimeWib = (date) => `${date.toLocaleString("id-ID", {
+  timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric",
+  hour: "2-digit", minute: "2-digit"
+})} WIB`;

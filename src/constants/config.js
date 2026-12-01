@@ -1,4 +1,9 @@
 export const API_URL = "/bkn-api/api/formasi";
+// Batas menunggu server BKN: sampai mulai menjawab, lalu sampai unduhan selesai.
+export const API_RESPONSE_TIMEOUT_MS = 20_000;
+export const API_DOWNLOAD_TIMEOUT_MS = 120_000;
+// Data cadangan hasil scripts/ambil-cadangan.mjs, dipakai saat API gagal.
+export const BACKUP_URL = "/data/cadangan/formasi-2026.json";
 
 export const TARGET_EVENT = "Seleksi CASN Nasional 2026";
 export const TARGET_YEAR = "2026";
