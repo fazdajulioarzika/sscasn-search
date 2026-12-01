@@ -12,3 +12,4 @@
   .backup-banner div { flex-basis: calc(100% - 32px); }
   .backup-banner button { width: 100%; }
 }
+.backup-banner .backup-reason{margin-top:4px;font-size:.8rem;opacity:.85}

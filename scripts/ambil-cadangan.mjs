@@ -10,6 +10,7 @@ import { readFile, stat } from "node:fs/promises";
 import { BACKUP_FILE, checkAgainstPrevious, compress, parseWib, writeAll } from "./cadangan-lib.mjs";
 
 const SOURCE_URL = "https://api-rekrutmen.bkn.go.id/portal/api/spf";
+const EVENT_URL = "https://api-rekrutmen.bkn.go.id/portal/api/event";
 const TARGET_YEAR = "2026";
 
 function readArguments(args) {
@@ -22,19 +23,36 @@ function readArguments(args) {
   return options;
 }
 
-async function download() {
-  console.log(`Mengambil data dari ${SOURCE_URL} ...`);
-  const response = await fetch(SOURCE_URL, {
+async function getJson(url) {
+  const response = await fetch(url, {
     headers: { Accept: "application/json", "User-Agent": "FormasiFinder-cadangan/1.0" },
     signal: AbortSignal.timeout(180_000)
   });
   if (!response.ok) {
     throw new Error(
-      `Server BKN menjawab HTTP ${response.status}. Buka alamat di atas lewat browser, ` +
+      `Server BKN menjawab HTTP ${response.status} untuk ${url}. Buka alamat itu lewat browser, ` +
       "simpan sebagai spf.json (Ctrl+S), lalu jalankan: node scripts/ambil-cadangan.mjs spf.json"
     );
   }
-  return response.text();
+  return response.json();
+}
+
+// Alur baru BKN: daftar event, lalu formasi per event target.
+async function download() {
+  console.log(`Mengambil daftar event dari ${EVENT_URL} ...`);
+  const events = await getJson(EVENT_URL);
+  const targets = (events?.data ?? []).filter((event) => event?.event_id && isTargetEvent(event));
+  if (targets.length === 0) throw new Error(`Event CASN Nasional ${TARGET_YEAR} tidak ditemukan.`);
+  const data = [];
+  for (const event of targets) {
+    console.log(`Mengambil formasi: ${event.nama_event} ...`);
+    const part = await getJson(`${SOURCE_URL}/${encodeURIComponent(event.event_id)}`);
+    if (String(part?.error) !== "false" || !Array.isArray(part?.data)) {
+      throw new Error(`Format data tidak sesuai. Pesan server: ${part?.message ?? "tidak ada"}`);
+    }
+    data.push(...part.data);
+  }
+  return JSON.stringify({ error: false, data });
 }
 
 // Aturan sama dengan src/utils/event.js.

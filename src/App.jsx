@@ -20,7 +20,7 @@ import Topbar from "./components/layout/Topbar";
 import BackupBanner from "./components/results/BackupBanner";
 
 export default function App() {
-  const { data, loading, error, lastUpdated, backupTime, reload } = useFormasi();
+  const { data, loading, error, lastUpdated, backupTime, liveError, reload } = useFormasi();
   const archive = useArchiveIndex();
   const positionIndex = usePositionIndex();
   const {
@@ -77,7 +77,7 @@ export default function App() {
       />
       <main>
         {showBackup && view !== "archive" && (
-          <BackupBanner time={backupTime} onRetry={reload} />
+          <BackupBanner time={backupTime} reason={liveError} onRetry={reload} />
         )}
         {/* Tetap terpasang saat membuka perbandingan, agar filter dan halaman tidak hilang. */}
         {view !== "archive" && (
