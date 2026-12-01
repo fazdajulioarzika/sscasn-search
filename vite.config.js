@@ -5,11 +5,11 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/bkn-api": {
-        target: "http://localhost:3001",
+      "/bkn-api/api/formasi": {
+        target: "https://api-rekrutmen.bkn.go.id",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/bkn-api/, "")
-      }
-    }
-  }
+        rewrite: () => "/portal/api/spf",
+      },
+    },
+  },
 });
