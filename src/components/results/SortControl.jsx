@@ -15,7 +15,10 @@ export default function SortControl({ sort, onChange, showApplicants }) {
     const next = SORT_OPTIONS.find((item) => item.key === event.target.value);
     if (!next) return onChange(DEFAULT_SORT);
     // Angka dimulai dari yang terbesar, teks dari A.
-    onChange({ key: next.key, direction: next.type === "number" ? "desc" : "asc" });
+    onChange({
+      key: next.key,
+      direction: next.defaultDirection ?? (next.type === "number" ? "desc" : "asc")
+    });
   };
 
   const toggleDirection = () => onChange({ ...sort, direction: ascending ? "desc" : "asc" });

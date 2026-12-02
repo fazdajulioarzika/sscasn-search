@@ -1,13 +1,10 @@
 import { useMemo } from "react";
 import { useArchiveIndex, usePositionIndex } from "./hooks/useArchive";
 import { useFormasi } from "./hooks/useFormasi";
-import { useJson } from "./hooks/useJson";
+import { SelectionProvider } from "./hooks/SelectionContext";
 import { useViews } from "./hooks/useViews";
-import { EXTRA_ROWS_URL } from "./constants/config";
-import { decodeBackup } from "./utils/backup";
 import { isTargetEvent, listEvents } from "./utils/event";
-import { formatDateTimeWib, formatTime } from "./utils/format";
-import { mergeExtraRows } from "./utils/extraRows";
+import { formatDateTimeWib } from "./utils/format";
 import { findCompareTarget } from "./utils/matching";
 import ArchivePage from "./components/archive/ArchivePage";
 import ArchiveStatus from "./components/archive/ArchiveStatus";
@@ -17,10 +14,9 @@ import FormasiExplorer from "./components/FormasiExplorer";
 import Footer from "./components/layout/Footer";
 import Hero from "./components/layout/Hero";
 import Topbar from "./components/layout/Topbar";
-import BackupBanner from "./components/results/BackupBanner";
 
 export default function App() {
-  const { data, loading, error, lastUpdated, backupTime, liveError, reload } = useFormasi();
+  const { data, loading, error, snapshotTime, reload } = useFormasi();
   const archive = useArchiveIndex();
   const positionIndex = usePositionIndex();
   const {
@@ -28,16 +24,12 @@ export default function App() {
     changeView, openCompare, backToCurrent, clearFocus
   } = useViews();
 
-  const extra = useJson(EXTRA_ROWS_URL, decodeBackup);
-  const allRows = useMemo(() => mergeExtraRows(data, extra.data?.rows), [data, extra.data]);
+  const eventRows = useMemo(() => data.filter(isTargetEvent), [data]);
+  const availableEvents = useMemo(() => listEvents(data), [data]);
 
-  const eventRows = useMemo(() => allRows.filter(isTargetEvent), [allRows]);
-  const availableEvents = useMemo(() => listEvents(allRows), [allRows]);
-
-  let note = "Mengambil data dari sumber API.";
-  if (backupTime) note = `Data cadangan per ${formatDateTimeWib(backupTime)}`;
-  else if (lastUpdated) note = `Data diperbarui ${formatTime(lastUpdated)}`;
-  const showBackup = Boolean(backupTime) && !loading;
+  const note = snapshotTime
+    ? `Snapshot data per ${formatDateTimeWib(snapshotTime)}`
+    : "Memuat snapshot data.";
 
   // Tampilan yang memakai data arsip.
   const renderArchiveView = () => {
@@ -67,18 +59,15 @@ export default function App() {
   };
 
   return (
+    <SelectionProvider>
     <div className="app-shell">
       <Topbar
         loading={loading}
-        isBackup={showBackup}
         onRefresh={reload}
         view={view}
         onViewChange={changeView}
       />
       <main>
-        {showBackup && view !== "archive" && (
-          <BackupBanner time={backupTime} reason={liveError} onRetry={reload} />
-        )}
         {/* Tetap terpasang saat membuka perbandingan, agar filter dan halaman tidak hilang. */}
         {view !== "archive" && (
           <div hidden={view !== "current"}>
@@ -100,5 +89,6 @@ export default function App() {
       <Footer />
       <Donation />
     </div>
+    </SelectionProvider>
   );
 }

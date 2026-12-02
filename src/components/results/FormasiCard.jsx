@@ -1,10 +1,12 @@
 import { ArrowLeftRight, GraduationCap, ListChecks, MapPin, Wallet } from "lucide-react";
 import { ARCHIVE_YEAR } from "../../constants/config";
+import { specialLabel } from "../../utils/badges";
 import { listEducation, summarizeEducation } from "../../utils/education";
 import { eventLabel } from "../../utils/event";
 import { formatNumber, formatSalary } from "../../utils/format";
 import { listRequirements } from "../../utils/requirements";
 import { clean } from "../../utils/text";
+import CardBadges from "./CardBadges";
 import CardCompetition from "./CardCompetition";
 import CardScore from "./CardScore";
 import "./agency-info.css";
@@ -12,12 +14,16 @@ import "./agency-info.css";
 export default function FormasiCard({ item, onClick, hasCompare }) {
   const education = listEducation(item.nama_pendidikan);
   const requirements = listRequirements(item);
+  const archived = Boolean(item.arsip);
+  const special = specialLabel(item);
 
   return (
     <button type="button" className="formasi-card" aria-haspopup="dialog" onClick={onClick}>
       <div className="card-topline">
-        <span className="event-tag">{eventLabel(item)}</span>
+        {/* Semua formasi 2026 satu event, jadi nama event hanya perlu untuk data arsip. */}
+        {archived && <span className="event-tag">{eventLabel(item)}</span>}
         <span className="type-tag">{clean(item.jenis_pengadaan) || "Formasi"}</span>
+        {special && <span className="event-tag special-tag">{special}</span>}
       </div>
       <h3>{clean(item.nama_jabatan) || "Jabatan tidak tersedia"}</h3>
       <p className="agency">{clean(item.instansi) || "Instansi tidak tersedia"}</p>
@@ -27,13 +33,14 @@ export default function FormasiCard({ item, onClick, hasCompare }) {
         {clean(item.lokasi_formasi) || "Lokasi tidak dicantumkan"}
       </div>
       <div className="card-bottom">
-        <span>{clean(item.jenis_formasi) || "Jenis formasi —"}</span>
+        {archived && <span>{clean(item.jenis_formasi) || "Jenis formasi —"}</span>}
         <strong>{formatNumber(item.jumlah)} <small>kebutuhan</small></strong>
       </div>
       <div className="card-salary">
         <Wallet size={14} />
         {formatSalary(item, "Penghasilan tidak dicantumkan")}
       </div>
+      <CardBadges item={item} />
       <CardCompetition item={item} />
       <CardScore item={item} />
       {(education.length > 0 || requirements.length > 0) && (

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useSelectionData } from "../hooks/SelectionContext";
 import { useFilters } from "../hooks/useFilters";
 import { usePagination } from "../hooks/usePagination";
 import { useSort } from "../hooks/useSort";
@@ -13,7 +14,8 @@ export default function FormasiExplorer({
   rows, loading, error, note, availableEvents, onReload, getCompareTarget, onCompare
 }) {
   const filters = useFilters();
-  const indexedRows = useMemo(() => indexRows(rows), [rows]);
+  const selection = useSelectionData();
+  const indexedRows = useMemo(() => indexRows(rows, selection), [rows, selection]);
   const filteredRows = useMemo(
     () => filterRows(indexedRows, filters.applied).map((row) => row.item),
     [indexedRows, filters.applied]
@@ -24,7 +26,12 @@ export default function FormasiExplorer({
 
   return (
     <>
-      <FilterPanel rows={indexedRows} filters={filters} loading={loading} />
+      <FilterPanel
+        rows={indexedRows}
+        filters={filters}
+        loading={loading}
+        advanced={!rows.some((row) => row.arsip)}
+      />
       {error && <ErrorBanner message={error} onRetry={onReload} />}
       <ResultsSection
         loading={loading}

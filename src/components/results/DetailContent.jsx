@@ -10,9 +10,11 @@ import { clean } from "../../utils/text";
 import AgencyInfoSection from "./AgencyInfoSection";
 import CompetitionSection from "./CompetitionSection";
 import DetailSection from "./DetailSection";
+import FactsSection from "./FactsSection";
 import EducationList from "./EducationList";
 import RequirementList from "./RequirementList";
 import ScoreSection from "./ScoreSection";
+import SelectionSection from "./SelectionSection";
 
 function Stat({ Icon, label, value }) {
   return (
@@ -76,6 +78,8 @@ export default function DetailContent({ item, onCompare }) {
         )}
       </div>
 
+      <SelectionSection item={item} />
+      <FactsSection item={item} />
       <AgencyInfoSection item={item} />
 
       <div className="detail-meta">

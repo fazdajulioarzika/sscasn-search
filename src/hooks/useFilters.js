@@ -11,6 +11,9 @@ export function useFilters() {
   const setField = (key, value) =>
     setDraft((old) => ({ ...old, fields: { ...old.fields, [key]: value } }));
 
+  const setExtra = (key, value) =>
+    setDraft((old) => ({ ...old, extra: { ...old.extra, [key]: value } }));
+
   const apply = () => setApplied(draft);
 
   const reset = () => {
@@ -20,5 +23,5 @@ export function useFilters() {
 
   const hasPending = JSON.stringify(draft) !== JSON.stringify(applied);
 
-  return { draft, applied, hasPending, setKeyword, setField, apply, reset };
+  return { draft, applied, hasPending, setKeyword, setField, setExtra, apply, reset };
 }

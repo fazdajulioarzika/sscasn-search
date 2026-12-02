@@ -1,4 +1,5 @@
 import { getSeatShare } from "../utils/competition";
+import { competitionScore } from "../utils/competitionScore";
 import { educationRank } from "../utils/education";
 import { clean, toPositiveNumber } from "../utils/text";
 
@@ -28,6 +29,13 @@ export const SORT_OPTIONS = [
     type: "number",
     needsApplicants: true,
     getValue: (item) => getSeatShare(item.pelamar, item.jumlah)
+  },
+  {
+    key: "rasio",
+    label: "Persaingan terendah (perkiraan kualifikasi per kuota)",
+    type: "number",
+    defaultDirection: "asc",
+    getValue: (item) => (item.arsip ? null : competitionScore(item))
   },
   { key: "jabatan", label: "Nama jabatan", type: "text", getValue: (item) => clean(item.nama_jabatan) },
   { key: "instansi", label: "Instansi", type: "text", getValue: (item) => clean(item.instansi) },
