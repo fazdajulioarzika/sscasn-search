@@ -1,8 +1,5 @@
-// Snapshot formasi 2026 hasil scripts/impor-komunitas.mjs. Web tidak memanggil API BKN lagi.
+// Snapshot formasi 2026 hasil scripts/impor-mbnug.mjs. Web tidak memanggil API BKN.
 export const SNAPSHOT_URL = "/data/cadangan/formasi-2026.json";
-// Ringkasan tahapan seleksi per instansi, hasil skrip yang sama.
-export const SELECTION_URL = "/data/2026/seleksi.json";
-export const SNAPSHOT_REPO_URL = "https://github.com/khaaalila/formasi-cpns-2026";
 
 export const TARGET_EVENT = "Seleksi CASN Nasional 2026";
 export const TARGET_YEAR = "2026";

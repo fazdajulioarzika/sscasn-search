@@ -45,8 +45,8 @@ export default function FilterPanel({ rows, filters, loading, advanced = true })
         {advanced && (
           <p className="panel-note">
             Usia dan penghasilan mencocokkan rentang di data formasi; formasi yang tidak mencantumkannya
-            tetap tampil. Tes Inggris dibaca dari teks persyaratan dan tahapan tes dari ringkasan
-            pengumuman instansi, jadi periksa pengumuman resmi untuk ketentuan lengkap.
+            tetap tampil. Tes Inggris dibaca dari teks persyaratan. Tahapan tes dan keketatan 2024 adalah
+            perkiraan dari data MBNug, jadi periksa pengumuman instansi untuk ketentuan lengkap.
           </p>
         )}
         <div className="filter-actions">

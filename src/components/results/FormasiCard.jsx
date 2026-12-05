@@ -7,6 +7,7 @@ import { formatNumber, formatSalary } from "../../utils/format";
 import { listRequirements } from "../../utils/requirements";
 import { clean } from "../../utils/text";
 import CardBadges from "./CardBadges";
+import CardBanding from "./CardBanding";
 import CardCompetition from "./CardCompetition";
 import CardScore from "./CardScore";
 import "./agency-info.css";
@@ -41,6 +42,7 @@ export default function FormasiCard({ item, onClick, hasCompare }) {
         {formatSalary(item, "Penghasilan tidak dicantumkan")}
       </div>
       <CardBadges item={item} />
+      <CardBanding item={item} />
       <CardCompetition item={item} />
       <CardScore item={item} />
       {(education.length > 0 || requirements.length > 0) && (

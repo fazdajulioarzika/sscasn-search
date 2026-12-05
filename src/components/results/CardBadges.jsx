@@ -1,9 +1,8 @@
-import { useSelectionData } from "../../hooks/SelectionContext";
 import { cardBadges } from "../../utils/badges";
 import "./badges.css";
 
 export default function CardBadges({ item }) {
-  const badges = cardBadges(item, useSelectionData());
+  const badges = cardBadges(item);
   if (badges.length === 0) return null;
   return (
     <div className="card-badges">

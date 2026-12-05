@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { useArchiveIndex, usePositionIndex } from "./hooks/useArchive";
 import { useFormasi } from "./hooks/useFormasi";
-import { SelectionProvider } from "./hooks/SelectionContext";
 import { useViews } from "./hooks/useViews";
 import { isTargetEvent, listEvents } from "./utils/event";
 import { formatDateTimeWib } from "./utils/format";
@@ -59,7 +58,6 @@ export default function App() {
   };
 
   return (
-    <SelectionProvider>
     <div className="app-shell">
       <Topbar
         loading={loading}
@@ -89,6 +87,5 @@ export default function App() {
       <Footer />
       <Donation />
     </div>
-    </SelectionProvider>
   );
 }

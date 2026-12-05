@@ -1,5 +1,4 @@
 import { EMPTY_EXTRA } from "../constants/filters";
-import { selectionStages } from "./selection";
 import { clean, normalize } from "./text";
 
 const ENGLISH_PATTERN = /\b(?:toefl|ielts|toeic|duolingo|pte|ept)\b|\bbahasa inggris\b/i;
@@ -32,11 +31,13 @@ export function englishStatus(item) {
 }
 
 // Dihitung sekali per baris saat data dimuat.
-export function buildExtraIndex(item, selection) {
+export function buildExtraIndex(item) {
   return {
     special: specialCategory(item),
     english: englishStatus(item),
-    stage: selectionStages(item, selection),
+    skbMode: item.skb_mode ?? "",
+    skbTags: Array.isArray(item.skb_tags) ? item.skb_tags : [],
+    ketat: item.banding?.ketat ?? "none",
     ageMin: toNumber(item.usia_min),
     ageMax: toNumber(item.usia_max),
     incomeMin: toNumber(item.penghasilan_min),
@@ -52,7 +53,8 @@ export function countExtraFilters(extra = EMPTY_EXTRA) {
   const income = clean(extra.incomeMin) !== "" || clean(extra.incomeMax) !== "";
   return [
     clean(extra.age) !== "", income, clean(extra.special) !== "",
-    clean(extra.english) !== "", clean(extra.stage) !== ""
+    clean(extra.english) !== "", clean(extra.skbMode) !== "",
+    clean(extra.skbTag) !== "", clean(extra.ketat) !== ""
   ].filter(Boolean).length;
 }
 
@@ -83,11 +85,9 @@ export function matchesExtra(info, extra = EMPTY_EXTRA) {
   if (special && special !== "any" && info.special !== special) return false;
 
   if (extra.english && info.english !== extra.english) return false;
-
-  const stage = clean(extra.stage);
-  if (stage === "skdSkb" && !info.stage.cpns) return false;
-  if (stage === "catOnly" && !info.stage.catOnly) return false;
-  if (stage === "additional" && !info.stage.additional) return false;
+  if (extra.skbMode && info.skbMode !== extra.skbMode) return false;
+  if (extra.skbTag && !info.skbTags.includes(extra.skbTag)) return false;
+  if (extra.ketat && info.ketat !== extra.ketat) return false;
 
   return true;
 }

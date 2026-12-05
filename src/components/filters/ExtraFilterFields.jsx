@@ -1,4 +1,6 @@
-import { EMPTY_EXTRA, ENGLISH_OPTIONS, SPECIAL_OPTIONS, STAGE_OPTIONS } from "../../constants/filters";
+import {
+  EMPTY_EXTRA, ENGLISH_OPTIONS, KETAT_OPTIONS, SKB_MODE_OPTIONS, SKB_TAG_OPTIONS, SPECIAL_OPTIONS
+} from "../../constants/filters";
 import "./advanced-filters.css";
 
 function SelectField({ id, label, value, options, onChange }) {
@@ -65,8 +67,16 @@ export default function ExtraFilterFields({ extra = EMPTY_EXTRA, onChange }) {
         value={extra.english} onChange={(v) => onChange("english", v)}
       />
       <SelectField
-        id="adv-stage" label="Tahapan tes" options={STAGE_OPTIONS}
-        value={extra.stage} onChange={(v) => onChange("stage", v)}
+        id="adv-skb-mode" label="Tahapan tes SKB" options={SKB_MODE_OPTIONS}
+        value={extra.skbMode} onChange={(v) => onChange("skbMode", v)}
+      />
+      <SelectField
+        id="adv-skb-tag" label="Tes tambahan" options={SKB_TAG_OPTIONS}
+        value={extra.skbTag} onChange={(v) => onChange("skbTag", v)}
+      />
+      <SelectField
+        id="adv-ketat" label="Keketatan di 2024" options={KETAT_OPTIONS}
+        value={extra.ketat} onChange={(v) => onChange("ketat", v)}
       />
     </>
   );

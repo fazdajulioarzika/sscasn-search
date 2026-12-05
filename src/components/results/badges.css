@@ -14,3 +14,5 @@
 .special-tag { background: #fff3e6; color: #9a4d0a; }
 .card-bottom { justify-content: flex-start; }
 .card-bottom > span + strong { margin-left: auto; }
+.card-banding { display: block; margin-top: 9px; padding: 6px 9px; border-radius: 8px; background: #f4f7f6; color: #3f5457; font-size: 11px; line-height: 1.5; }
+.card-unit { display: block; margin: 0 0 6px; color: #6a7b7d; font-size: 11px; }

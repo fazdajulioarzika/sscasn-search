@@ -37,6 +37,13 @@ export const SORT_OPTIONS = [
     defaultDirection: "asc",
     getValue: (item) => (item.arsip ? null : competitionScore(item))
   },
+  {
+    key: "rasio2024",
+    label: "Pelamar per kursi di 2024 (pembanding)",
+    type: "number",
+    defaultDirection: "asc",
+    getValue: (item) => (item.arsip ? null : item.banding?.rasio ?? null)
+  },
   { key: "jabatan", label: "Nama jabatan", type: "text", getValue: (item) => clean(item.nama_jabatan) },
   { key: "instansi", label: "Instansi", type: "text", getValue: (item) => clean(item.instansi) },
   { key: "lokasi", label: "Lokasi formasi", type: "text", getValue: (item) => clean(item.lokasi_formasi) },

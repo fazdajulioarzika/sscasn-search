@@ -4,14 +4,14 @@ import { clean, collator, normalize } from "./text";
 
 const KEYWORD_KEYS = [
   "nama_jabatan", "instansi", "lokasi_formasi", "jenis_formasi",
-  "jenis_pengadaan", "nama_pendidikan", "jobdesc"
+  "jenis_pengadaan", "nama_pendidikan", "jobdesc", "unit"
 ];
 
 // Teks setiap baris disiapkan sekali setelah data dimuat, bukan setiap kali menyaring.
-export function indexRows(rows, selection) {
+export function indexRows(rows) {
   return rows.map((item) => ({
     item,
-    extra: buildExtraIndex(item, selection),
+    extra: buildExtraIndex(item),
     text: normalize(KEYWORD_KEYS.map((key) => clean(item[key])).join(" ")),
     values: Object.fromEntries(FILTER_FIELDS.map((field) => [
       field.key,

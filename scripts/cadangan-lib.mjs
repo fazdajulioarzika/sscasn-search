@@ -6,9 +6,7 @@ import { fileURLToPath } from "node:url";
 const PUBLIC_DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data");
 
 export const BACKUP_FILE = resolve(PUBLIC_DATA, "cadangan/formasi-2026.json");
-export const EXTRA_FILE = resolve(PUBLIC_DATA, "2026/tambahan-pengumuman.json");
 export const AGENCY_FILE = resolve(PUBLIC_DATA, "2026/instansi.json");
-export const SELECTION_FILE = resolve(PUBLIC_DATA, "2026/seleksi.json");
 
 const MIN_RATIO = 0.8; // Batas aman dibanding cadangan sebelumnya.
 

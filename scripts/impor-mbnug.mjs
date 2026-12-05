@@ -1,24 +1,30 @@
 // Impor data 2026 dari salinan repo https://github.com/MBNug/cpns2024-dashboard
 //
 //   git clone --depth 1 https://github.com/MBNug/cpns2024-dashboard ../cpns2024-dashboard
-//   node scripts/impor-mbnug.mjs ../cpns2024-dashboard --waktu "2026-12-01 06:49"
+//   node scripts/impor-mbnug.mjs ../cpns2024-dashboard
 //
-// --waktu  waktu data diambil (WIB), wajib diisi agar tanggal di web tidak menyesatkan
-// --paksa  tetap simpan walau datanya jauh lebih sedikit
+// Pilihan:
+//   --waktu "2026-12-04 15:01"   waktu data diambil (WIB); bawaan: waktu commit terakhir repo itu
+//   --paksa                      tetap simpan walau datanya jauh lebih sedikit
+//   --tambahan tambahan_2026.json  hasil scripts/ekspor_tambahan_2026.py (bawaan: file itu di folder
+//                                 saat ini, kalau ada). Isinya pembanding 2024, tahapan SKB, unit
+//                                 kerja, dan tukin. Tanpa file ini data tetap jalan tanpa fitur itu.
 //
 // Hasil:
-//   public/data/cadangan/formasi-2026.json     cadangan data portal
-//   public/data/2026/tambahan-pengumuman.json  formasi instansi yang belum ada di data portal
-//   public/data/2026/instansi.json             ringkasan ketentuan per instansi
+//   public/data/cadangan/formasi-2026.json   formasi 2026 (sumber data utama web)
+//   public/data/2026/instansi.json           ringkasan ketentuan per instansi
+//
+// Data 2024 dibuat terpisah dengan scripts/convert-2024.mjs.
 import { createReadStream } from "node:fs";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import {
-  AGENCY_FILE, BACKUP_FILE, EXTRA_FILE, checkAgainstPrevious, compress, parseWib, writeAll
+  AGENCY_FILE, BACKUP_FILE, checkAgainstPrevious, compress, parseWib, writeAll
 } from "./cadangan-lib.mjs";
 
 const REPO_URL = "https://github.com/MBNug/cpns2024-dashboard";
-const EVENT = "Seleksi CASN Nasional 2026";
 const INFO_FIELDS = [
   "nomor_pengumuman", "jadwal_pendaftaran", "jadwal_ringkas", "usia_ringkas", "ipk_minimal",
   "akreditasi", "syarat_bahasa", "syarat_fisik_khusus", "ikatan_dinas", "berkas_wajib",
@@ -102,26 +108,14 @@ const fromPortal = (row) => ({
   usia_max: positive(row.usia_max),
   penghasilan_min: positive(row.penghasilan_min),
   penghasilan_max: positive(row.penghasilan_max),
+  is_butuh_str: Number(row.is_butuh_str) === 1 ? 1 : 0,
   jobdesc: text(row.jobdesc),
-  persyaratan: JSON.parse(row.persyaratan_json || "[]")
-});
-
-// Usia sengaja tidak diambil: di repo sumbernya diisi angka bawaan, bukan dari dokumen.
-const fromAnnouncement = (row) => ({
-  id: text(row.formasi_id),
-  nama_event: EVENT,
-  instansi: text(row.instansi_nm),
-  jenis_pengadaan: "CPNS",
-  jenis_formasi: text(row.jenis_formasi),
-  nama_jabatan: text(row.jabatan_nm),
-  nama_pendidikan: text(row.pendidikan_nm),
-  lokasi_formasi: text(row.lokasi_nm),
-  jumlah: positive(row.jumlah_formasi),
-  penghasilan_min: positive(row.gaji_min),
-  penghasilan_max: positive(row.gaji_max),
-  jobdesc: text(row.jobdesc),
-  persyaratan: [],
-  sumber_pengumuman: text(row.sumber_dokumen)
+  persyaratan: JSON.parse(row.persyaratan_json || "[]").map((item) => ({
+    nama: item.nama,
+    mandatory: item.mandatory,
+    jenis_formasi_id: item.jenis_formasi_id ?? null,
+    jenis_formasi_nama: item.jenis_formasi_nama ?? null
+  }))
 });
 
 // Hanya tautan HTTPS ke situs pemerintah yang ditampilkan.
@@ -135,51 +129,96 @@ function officialUrl(value) {
 }
 
 function readArguments(args) {
-  const options = { folder: null, time: null, force: false };
+  const options = { folder: null, time: null, force: false, extra: "tambahan_2026.json" };
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === "--paksa") options.force = true;
     else if (args[i] === "--waktu") options.time = args[++i] ?? "";
+    else if (args[i] === "--tambahan") options.extra = args[++i] ?? "";
     else options.folder = args[i];
   }
   return options;
 }
 
-async function main() {
-  const { folder, time, force } = readArguments(process.argv.slice(2));
-  if (!folder || time === null) {
-    throw new Error('Pakai: node scripts/impor-mbnug.mjs <folder repo> --waktu "2026-12-01 06:49"');
+function commitTime(folder) {
+  try {
+    return execFileSync("git", ["-C", folder, "log", "-1", "--format=%cI"], { encoding: "utf8" }).trim();
+  } catch {
+    return "";
   }
-  const fetchedAt = parseWib(time).toISOString();
+}
+
+async function main() {
+  const { folder, time, force, extra } = readArguments(process.argv.slice(2));
+  if (!folder) throw new Error("Pakai: node scripts/impor-mbnug.mjs <folder hasil clone repo MBNug>");
+  const stamp = time !== null ? parseWib(time) : new Date(commitTime(folder));
+  if (Number.isNaN(stamp.getTime())) {
+    throw new Error('Waktu commit tidak terbaca. Tambahkan --waktu "2026-12-04 15:01".');
+  }
+  const fetchedAt = stamp.toISOString();
   const data = (name) => join(folder, "data", name);
   const readJson = async (name) => JSON.parse(await readFile(data(name), "utf8"));
 
-  // 1. Data portal.
-  const portal = validate((await readCsv(data("sscasn_2026_live.csv"))).map(fromPortal), "Data portal");
+  // 1. Data formasi 2026 dari portal SSCASN.
+  const portal = validate((await readCsv(data("sscasn_2026_live.csv"))).map(fromPortal), "Data formasi");
 
-  // 2. Formasi dari pengumuman, hanya untuk instansi yang belum ada di data portal.
+  // 1b. Data tambahan: unit kerja, tahapan SKB, dan pembanding 2024 (opsional).
+  let extras = null;
+  if (existsSync(extra)) {
+    extras = JSON.parse(await readFile(extra, "utf8"));
+  } else {
+    console.warn(`Peringatan: ${extra} tidak ada, jalankan scripts/ekspor_tambahan_2026.py dulu. Lanjut tanpa pembanding 2024 dan tahapan SKB.`);
+  }
+  const bandingLabels = [];
+  const bandingSources = [];
+  const indexOf = (list, value) => {
+    if (value == null) return undefined;
+    const at = list.indexOf(value);
+    return at >= 0 ? at : list.push(value) - 1;
+  };
+  if (extras) {
+    for (const row of portal) {
+      const more = extras.rows[row.id];
+      if (!more) continue;
+      row.unit = text(more.unit);
+      row.skb_mode = text(more.mode);
+      row.skb_tags = more.tags ?? [];
+      if (more.banding) {
+        const { level, label, sumber, ...numbers } = more.banding;
+        row.banding = {
+          ...numbers,
+          l: indexOf(bandingLabels, label),
+          s: indexOf(bandingSources, sumber)
+        };
+      }
+    }
+  }
+
+  // 2. Nama instansi per kode, untuk memasangkan ringkasan ketentuan instansi.
   const compiled = await readJson("cpns_2026_verified.json");
   const portalById = new Map(portal.map((row) => [row.id, row]));
-  // Nama instansi bisa berbeda antar file, jadi dipasangkan lewat ID formasi dan kode instansi.
   const nameByCode = new Map();
   for (const row of compiled) {
     const match = portalById.get(row.formasi_id);
     if (match) nameByCode.set(row.instansi_id, match.instansi);
   }
-  const portalNames = new Set(portal.map((row) => normalize(row.instansi)));
-  const outside = compiled.filter((row) => !portalById.has(row.formasi_id));
-  const added = outside.filter(
-    (row) => !nameByCode.has(row.instansi_id) && !portalNames.has(normalize(row.instansi_nm))
-  );
-  const extra = added.length ? validate(added.map(fromAnnouncement), "Data pengumuman") : [];
-  added.forEach((row) => nameByCode.set(row.instansi_id, row.instansi_nm));
 
   // 3. Ringkasan ketentuan per instansi.
   const requirements = await readJson("persyaratan_instansi_2026.json");
+  // Rekap resmi BKN: jumlah pelamar dan submit per instansi (bukan per formasi).
+  const applicantFile = await readJson("bkn_pelamar_instansi_2026.json");
+  const applicantByCode = new Map(applicantFile.items.map((entry) => [entry.instansi_id, entry]));
   const agencies = {};
   for (const [code, info] of Object.entries(requirements)) {
     const name = nameByCode.get(code);
     if (!name) continue;
+    const applicants = applicantByCode.get(code);
+    const pay = extras?.instansi?.[code];
     agencies[normalize(name)] = {
+      pelamar: applicants?.pelamar ?? null,
+      submit: applicants?.submit ?? null,
+      tukin_min: pay?.tukinMin ?? null,
+      tukin_max: pay?.tukinMax ?? null,
+      tukin_sumber: pay?.tukinSumber ?? null,
       ...Object.fromEntries(INFO_FIELDS.map((field) => [field, info[field] ?? null])),
       portal_resmi: officialUrl(info.portal_resmi)
     };
@@ -187,16 +226,33 @@ async function main() {
 
   const before = await checkAgainstPrevious(portal.length, force);
   await writeAll([
-    [BACKUP_FILE, JSON.stringify({ fetchedAt, source: REPO_URL, ...compress(portal) })],
-    [EXTRA_FILE, JSON.stringify({ fetchedAt, source: REPO_URL, ...compress(extra) })],
-    [AGENCY_FILE, JSON.stringify({ fetchedAt, source: REPO_URL, agencies })]
+    [BACKUP_FILE, JSON.stringify({
+      fetchedAt, source: REPO_URL, ...compress(portal), bandingLabels, bandingSources
+    })],
+    [AGENCY_FILE, JSON.stringify({
+      fetchedAt,
+      source: REPO_URL,
+      applicants: {
+        asOf: applicantFile.as_of_label,
+        total: applicantFile.total_pelamar,
+        submit: applicantFile.total_submit,
+        note: applicantFile.scope_note,
+        source: applicantFile.source
+      },
+      agencies
+    })]
   ]);
 
-  const seats = (rows) => rows.reduce((total, row) => total + row.jumlah, 0);
-  console.log(`Data portal        : ${portal.length} formasi, ${seats(portal)} kebutuhan (sebelumnya ${before} formasi)`);
-  console.log(`Dari pengumuman    : ${extra.length} formasi, ${seats(extra)} kebutuhan`);
-  console.log(`Dilewati (dobel)   : ${outside.length - added.length} formasi`);
+  const seats = portal.reduce((total, row) => total + row.jumlah, 0);
+  console.log(`Formasi 2026       : ${portal.length} formasi, ${seats} kebutuhan (sebelumnya ${before} formasi)`);
+  console.log(`Instansi           : ${new Set(portal.map((row) => row.instansi)).size}`);
+  console.log(`Dengan jobdesc     : ${portal.filter((row) => row.jobdesc).length}`);
+  console.log(`Unit kerja         : ${portal.filter((row) => row.unit).length} formasi`);
+  console.log(`Tahapan SKB        : ${portal.filter((row) => row.skb_mode).length} formasi`);
+  console.log(`Pembanding 2024    : ${portal.filter((row) => row.banding).length} formasi`);
+  console.log(`Pelamar per instansi: ${[...applicantByCode.keys()].length} instansi (${applicantFile.as_of_label})`);
   console.log(`Ketentuan instansi : ${Object.keys(agencies).length} instansi`);
+  console.log(`Waktu data         : ${stamp.toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB`);
 }
 
 main().catch((error) => {

@@ -1,7 +1,9 @@
-// Ubah CSV formasi CPNS 2024 menjadi JSON per instansi.
-// Pakai: node scripts/convert-2024.mjs "data.csv" ["raw_cpns_2024.csv"] ["nilai_skd_2024.csv"]
-// File kedua (opsional) berisi jumlah pelamar, file ketiga (opsional) berisi nilai SKD.
-// Keduanya dicocokkan lewat ID formasi.
+// Ubah data formasi CPNS 2024 dari repo MBNug menjadi JSON per instansi.
+//
+//   node scripts/convert-2024.mjs ../cpns2024-dashboard/data/raw_cpns_2024.csv [nilai_skd_2024.csv]
+//
+// File pertama berisi formasi dan jumlah pelamar (kolom jumlah_ms). File kedua (opsional) berisi nilai
+// SKD dan SKB, dibuat dengan: python3 scripts/ekspor_nilai_skd.py ../cpns2024-dashboard nilai_skd_2024.csv
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,8 +11,8 @@ import { fileURLToPath } from "node:url";
 const OUTPUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "data", "2024");
 
 const REQUIRED_COLUMNS = [
-  "formation_id", "agency", "admission_path", "position", "location", "num_of_formation",
-  "allow_disability", "minimum_salary_idr", "maximum_salary_idr", "education_major"
+  "formasi_id", "ins_nm", "jp_nama", "formasi_nm", "jabatan_nm", "lokasi_nm", "pendidikan_nm",
+  "jumlah_formasi", "jumlah_ms", "gaji_min", "gaji_max"
 ];
 
 // Pembaca CSV bertahap: mendukung tanda kutip, koma, dan baris baru di dalam sel.
@@ -79,16 +81,6 @@ async function readLookup(file, { label, idColumn, columns: required, toValue })
   return result;
 }
 
-const APPLICANTS_FILE = {
-  label: "pelamar",
-  idColumn: "formasi_id",
-  columns: ["jumlah_ms"],
-  // Nilai 0 sah (belum ada pelamar), sedangkan kosong berarti tidak diketahui.
-  toValue: (get) => (get("jumlah_ms") !== "" && Number(get("jumlah_ms")) >= 0
-    ? Number(get("jumlah_ms"))
-    : null)
-};
-
 // Urutan kolom ini harus sama dengan decodeScore di src/utils/archive.js.
 const SCORE_COLUMNS = [
   "peserta_skb", "lulus", "skd_terendah_masuk_skb", "skd_median_peserta_skb",
@@ -114,6 +106,14 @@ const SCORE_FILE = {
   }
 };
 
+// Jenis formasi sebenarnya (disabilitas, lulusan terbaik, dll.) hanya ada di file nilai.
+const CATEGORY_FILE = {
+  label: "nilai SKD",
+  idColumn: "formation_id",
+  columns: ["jenis_formasi"],
+  toValue: (get) => get("jenis_formasi") || null
+};
+
 const toNumber = (value) => (Number(value) > 0 ? Number(value) : null);
 
 const toSlug = (name) =>
@@ -122,78 +122,66 @@ const toSlug = (name) =>
 async function main() {
   const input = process.argv[2];
   if (!input || !fs.existsSync(input)) {
-    console.error('File CSV tidak ditemukan.\nPakai: node scripts/convert-2024.mjs "lokasi/data.csv"');
+    console.error('File CSV tidak ditemukan.\nPakai: node scripts/convert-2024.mjs "../cpns2024-dashboard/data/raw_cpns_2024.csv" ["nilai_skd_2024.csv"]');
     process.exit(1);
   }
 
-  const [applicantsInput, scoresInput] = process.argv.slice(3);
-  for (const file of [applicantsInput, scoresInput]) {
-    if (file && !fs.existsSync(file)) {
-      console.error(`File tidak ditemukan: ${file}`);
-      process.exit(1);
-    }
+  const scoresInput = process.argv[3];
+  if (scoresInput && !fs.existsSync(scoresInput)) {
+    console.error(`File tidak ditemukan: ${scoresInput}`);
+    process.exit(1);
   }
   // Dibaca sebelum folder hasil dihapus, agar kesalahan tidak merusak data lama.
-  const applicants = applicantsInput
-    ? await readLookup(applicantsInput, APPLICANTS_FILE)
-    : new Map();
   const scores = scoresInput ? await readLookup(scoresInput, SCORE_FILE) : new Map();
+  const categories = scoresInput ? await readLookup(scoresInput, CATEGORY_FILE) : new Map();
 
   let columns = null;
   let rowCount = 0;
   let skipped = 0;
-  let conflicts = 0;
+  let duplicates = 0;
   const formations = new Map();
 
   await readCsv(input, (cells) => {
     if (!columns) {
       const names = cells.map((name) => name.replace(/^\uFEFF/, "").trim());
       columns = Object.fromEntries(names.map((name, index) => [name, index]));
-      // Nama kolom di dataset tertulis "fomation_category".
-      columns.category = columns.fomation_category ?? columns.formation_category;
       const missing = REQUIRED_COLUMNS.filter((name) => columns[name] === undefined);
-      if (columns.category === undefined) missing.push("formation_category");
-      if (missing.length) throw new Error(`Kolom tidak ditemukan: ${missing.join(", ")}`);
+      if (missing.length) throw new Error(`Kolom tidak ditemukan: ${missing.join(", ")}. Pakai raw_cpns_2024.csv dari repo MBNug.`);
       return;
     }
 
     rowCount++;
     const get = (name) => (cells[columns[name]] ?? "").trim();
-    const id = get("formation_id");
-    const agency = get("agency");
+    const id = get("formasi_id");
+    const agency = get("ins_nm");
     if (!id || !agency) { skipped++; return; }
+    if (formations.has(id)) { duplicates++; return; }
 
-    let formation = formations.get(id);
-    if (!formation) {
-      formation = {
-        applicants: applicants.get(id) ?? null,
-        score: scores.get(id) ?? null,
-        agency,
-        position: get("position"),
-        location: get("location"),
-        category: cells[columns.category]?.trim() ?? "",
-        path: get("admission_path"),
-        count: Number(get("num_of_formation")) || 0,
-        disability: get("allow_disability") === "1" ? 1 : 0,
-        min: toNumber(get("minimum_salary_idr")),
-        max: toNumber(get("maximum_salary_idr")),
-        majors: new Set()
-      };
-      formations.set(id, formation);
-    } else if (formation.count !== (Number(get("num_of_formation")) || 0)) {
-      conflicts++;
-    }
+    // Nilai 0 sah (belum ada pelamar), sedangkan kosong berarti tidak diketahui.
+    const applicants = get("jumlah_ms") !== "" && Number(get("jumlah_ms")) >= 0 ? Number(get("jumlah_ms")) : null;
+    const category = categories.get(id) ?? (get("formasi_nm") || "UMUM");
 
-    const major = get("education_major");
-    if (major) formation.majors.add(major);
+    formations.set(id, {
+      applicants,
+      score: scores.get(id) ?? null,
+      agency,
+      position: get("jabatan_nm"),
+      location: get("lokasi_nm"),
+      category,
+      path: get("jp_nama"),
+      count: Number(get("jumlah_formasi")) || 0,
+      // Penanda "terbuka untuk disabilitas" tidak ada di data ini.
+      disability: 0,
+      min: toNumber(get("gaji_min")),
+      max: toNumber(get("gaji_max")),
+      // Kualifikasi dipisah " / " (garis miring tanpa spasi adalah bagian dari nama).
+      majors: new Set(get("pendidikan_nm").split(" / ").map((major) => major.trim()).filter(Boolean))
+    });
   });
 
   if (formations.size === 0) throw new Error("Tidak ada data yang terbaca.");
 
   const matched = [...formations.values()].filter((f) => f.applicants !== null).length;
-  if (applicantsInput && matched === 0) {
-    throw new Error("Tidak ada ID formasi yang cocok dengan file pelamar.");
-  }
   const scored = [...formations.values()].filter((f) => f.score !== null).length;
   if (scoresInput && scored === 0) {
     throw new Error("Tidak ada ID formasi yang cocok dengan file nilai SKD.");
@@ -262,12 +250,10 @@ async function main() {
   console.log(`Formasi unik         : ${formations.size}`);
   console.log(`Total kebutuhan      : ${index.reduce((sum, a) => sum + a.total, 0)}`);
   console.log(`Instansi             : ${index.length}`);
-  if (applicantsInput) {
-    console.log(`Formasi ada pelamar  : ${matched} dari ${formations.size}`);
-    console.log(`Total pelamar        : ${index.reduce((sum, a) => sum + (a.applicants ?? 0), 0)}`);
-    if (matched < formations.size) {
-      console.log(`PERINGATAN: ${formations.size - matched} formasi tidak punya data pelamar.`);
-    }
+  console.log(`Formasi ada pelamar  : ${matched} dari ${formations.size}`);
+  console.log(`Total pelamar        : ${index.reduce((sum, a) => sum + (a.applicants ?? 0), 0)}`);
+  if (matched < formations.size) {
+    console.log(`PERINGATAN: ${formations.size - matched} formasi tidak punya data pelamar.`);
   }
   if (scoresInput) {
     console.log(`Formasi ada nilai SKD: ${scored} dari ${formations.size}`);
@@ -278,8 +264,8 @@ async function main() {
   }
   console.log(`Ukuran hasil         : ${mb(totalBytes)}`);
   console.log(`File terbesar        : ${largest.file} (${mb(largest.bytes)})`);
-  if (skipped) console.log(`Baris dilewati       : ${skipped} (tanpa formation_id atau instansi)`);
-  if (conflicts) console.log(`PERINGATAN: ${conflicts} baris punya jumlah kebutuhan berbeda untuk formation_id yang sama. Dipakai nilai pertama.`);
+  if (skipped) console.log(`Baris dilewati       : ${skipped} (tanpa formasi_id atau instansi)`);
+  if (duplicates) console.log(`PERINGATAN: ${duplicates} baris punya formasi_id dobel. Dipakai baris pertama.`);
   console.log(`Disimpan di          : ${OUTPUT_DIR}`);
 }
 

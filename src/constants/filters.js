@@ -19,7 +19,7 @@ export const FILTER_FIELDS = [
 export const EMPTY_FIELD = { text: "", exact: false };
 
 // Filter lanjutan. Semua berupa teks supaya mudah dibandingkan dan disimpan di form.
-export const EMPTY_EXTRA = { age: "", incomeMin: "", incomeMax: "", special: "", english: "", stage: "" };
+export const EMPTY_EXTRA = { age: "", incomeMin: "", incomeMax: "", special: "", english: "", skbMode: "", skbTag: "", ketat: "" };
 
 export const SPECIAL_OPTIONS = [
   { value: "", label: "Semua jenis" },
@@ -38,11 +38,37 @@ export const ENGLISH_OPTIONS = [
   { value: "unknownTest", label: "Tanpa data persyaratan" }
 ];
 
-export const STAGE_OPTIONS = [
+export const SKB_MODE_OPTIONS = [
   { value: "", label: "Semua tahapan" },
-  { value: "skdSkb", label: "SKD → SKB (semua formasi CPNS)" },
-  { value: "catOnly", label: "SKD → SKB CAT tanpa tes tambahan" },
-  { value: "additional", label: "SKD → SKB dengan tes tambahan" }
+  { value: "cat_only", label: "SKB seluruhnya CAT BKN" },
+  { value: "cat_plus", label: "CAT BKN + tes tambahan" },
+  { value: "non_cat", label: "Non-CAT khusus" }
+];
+
+// Kata kunci tes tambahan dari data MBNug.
+export const SKB_TAGS = {
+  praktik: "Tes praktik",
+  wawancara: "Wawancara",
+  kesamaptaan: "Kesamaptaan",
+  kesehatan: "Tes kesehatan",
+  psikotes: "Psikotes",
+  mental: "Tes mental",
+  sertifikat: "Sertifikat",
+  bahasa: "Tes bahasa"
+};
+
+export const SKB_TAG_OPTIONS = [
+  { value: "", label: "Semua tes tambahan" },
+  ...Object.entries(SKB_TAGS).map(([value, label]) => ({ value, label }))
+];
+
+export const KETAT_OPTIONS = [
+  { value: "", label: "Semua tingkat" },
+  { value: "Sangat Ketat", label: "Sangat ketat" },
+  { value: "Moderat", label: "Moderat" },
+  { value: "Sangat Longgar", label: "Sangat longgar" },
+  { value: "Tanpa Pelamar", label: "Tanpa pelamar" },
+  { value: "none", label: "Tanpa pembanding 2024" }
 ];
 
 export const EMPTY_QUERY = {

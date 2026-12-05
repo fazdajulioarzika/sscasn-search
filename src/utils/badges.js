@@ -1,5 +1,5 @@
+import { SKB_TAGS } from "../constants/filters";
 import { englishStatus, specialCategory } from "./advancedFilter";
-import { selectionFor, selectionStages } from "./selection";
 
 const SPECIAL_LABELS = {
   disabilitas: "Penyandang disabilitas",
@@ -21,7 +21,7 @@ export const ENGLISH_LABELS = {
 
 // Badge di kartu (selain formasi khusus, yang tampil di baris atas kartu). Data arsip tidak punya badge.
 // tone: "info" (hijau), "warn" (kuning).
-export function cardBadges(item, selectionData) {
+export function cardBadges(item) {
   if (item.arsip) return [];
   const badges = [];
 
@@ -30,13 +30,10 @@ export function cardBadges(item, selectionData) {
     badges.push({ key: english, label: ENGLISH_LABELS[english], tone: "warn" });
   }
 
-  const stages = selectionStages(item, selectionData);
-  if (stages.additional) badges.push({ key: "additional", label: "Ada tes tambahan", tone: "warn" });
-  else if (stages.catOnly) badges.push({ key: "catOnly", label: "SKB CAT saja", tone: "info" });
-
-  const selection = selectionFor(item, selectionData);
-  if (stages.cpns && selectionData && (!selection || selection.needsReview)) {
-    badges.push({ key: "review", label: "Cek tahapan ke sumber", tone: "warn" });
+  if (item.skb_mode === "non_cat") badges.push({ key: "non_cat", label: "Non-CAT khusus", tone: "warn" });
+  for (const tag of Array.isArray(item.skb_tags) ? item.skb_tags : []) {
+    if (SKB_TAGS[tag]) badges.push({ key: `tag-${tag}`, label: SKB_TAGS[tag], tone: "info" });
   }
+
   return badges;
 }
