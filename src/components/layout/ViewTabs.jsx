@@ -1,12 +1,16 @@
+import { useSaved } from "../../hooks/SavedContext";
 import { ARCHIVE_YEAR, TARGET_YEAR } from "../../constants/config";
 
 const VIEWS = [
   { key: "current", label: `Formasi ${TARGET_YEAR}` },
   { key: "archive", label: `Formasi ${ARCHIVE_YEAR}` },
-  { key: "compare", label: "Perbandingan" }
+  { key: "compare", label: "Perbandingan" },
+  { key: "saved", label: "Tersimpan" }
 ];
 
 export default function ViewTabs({ active, onChange }) {
+  const { count } = useSaved();
+
   // Menu selalu terlihat di header, jadi halaman baru dimulai dari atas.
   const handleSelect = (key) => {
     onChange(key);
@@ -23,7 +27,7 @@ export default function ViewTabs({ active, onChange }) {
           aria-current={view.key === active ? "page" : undefined}
           onClick={() => handleSelect(view.key)}
         >
-          {view.label}
+          {view.label}{view.key === "saved" && count > 0 ? ` (${count})` : ""}
         </button>
       ))}
     </nav>

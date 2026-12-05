@@ -1,4 +1,7 @@
 import { ArrowLeftRight, GraduationCap, ListChecks, MapPin, Wallet } from "lucide-react";
+import { useSaved } from "../../hooks/SavedContext";
+import { statusLabel } from "../../utils/saved";
+import SaveButton from "../saved/SaveButton";
 import { ARCHIVE_YEAR } from "../../constants/config";
 import { specialLabel } from "../../utils/badges";
 import { listEducation, summarizeEducation } from "../../utils/education";
@@ -17,14 +20,17 @@ export default function FormasiCard({ item, onClick, hasCompare }) {
   const requirements = listRequirements(item);
   const archived = Boolean(item.arsip);
   const special = specialLabel(item);
+  const entry = useSaved().saved[item.id];
 
   return (
+    <div className="card-wrap">
     <button type="button" className="formasi-card" aria-haspopup="dialog" onClick={onClick}>
       <div className="card-topline">
         {/* Semua formasi 2026 satu event, jadi nama event hanya perlu untuk data arsip. */}
         {archived && <span className="event-tag">{eventLabel(item)}</span>}
         <span className="type-tag">{clean(item.jenis_pengadaan) || "Formasi"}</span>
         {special && <span className="event-tag special-tag">{special}</span>}
+        {entry && !archived && <span className="event-tag status-tag">{statusLabel(entry.status)}</span>}
       </div>
       <h3>{clean(item.nama_jabatan) || "Jabatan tidak tersedia"}</h3>
       <p className="agency">{clean(item.instansi) || "Instansi tidak tersedia"}</p>
@@ -55,11 +61,14 @@ export default function FormasiCard({ item, onClick, hasCompare }) {
           )}
         </div>
       )}
+      {entry?.note && <span className="card-note">{entry.note}</span>}
       {hasCompare && (
         <span className="card-compare-label">
           <ArrowLeftRight size={13} /> Ada perbandingan dengan {ARCHIVE_YEAR}
         </span>
       )}
     </button>
+    <SaveButton item={item} className="card-save" />
+    </div>
   );
 }

@@ -13,6 +13,7 @@ import CompetitionSection from "./CompetitionSection";
 import DetailSection from "./DetailSection";
 import FactsSection from "./FactsSection";
 import EducationList from "./EducationList";
+import SavedSection from "./SavedSection";
 import RequirementList from "./RequirementList";
 import ScoreSection from "./ScoreSection";
 
@@ -55,6 +56,7 @@ export default function DetailContent({ item, onCompare }) {
         </p>
       )}
 
+      <SavedSection item={item} />
       <CompetitionSection item={item} />
       <ScoreSection item={item} />
 

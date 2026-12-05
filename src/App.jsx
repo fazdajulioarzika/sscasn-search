@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { SavedProvider } from "./hooks/SavedContext";
+import SavedPage from "./components/saved/SavedPage";
 import { useArchiveIndex, usePositionIndex } from "./hooks/useArchive";
 import { useFormasi } from "./hooks/useFormasi";
 import { useViews } from "./hooks/useViews";
@@ -58,6 +60,7 @@ export default function App() {
   };
 
   return (
+    <SavedProvider>
     <div className="app-shell">
       <Topbar
         loading={loading}
@@ -82,10 +85,22 @@ export default function App() {
             />
           </div>
         )}
-        {view !== "current" && renderArchiveView()}
+        {view === "saved" && (
+          <SavedPage
+            rows={eventRows}
+            loading={loading}
+            error={error}
+            note={note}
+            onReload={reload}
+            getCompareTarget={(item) => findCompareTarget(positionIndex.data, item)}
+            onCompare={openCompare}
+          />
+        )}
+        {(view === "archive" || view === "compare") && renderArchiveView()}
       </main>
       <Footer />
       <Donation />
     </div>
+    </SavedProvider>
   );
 }

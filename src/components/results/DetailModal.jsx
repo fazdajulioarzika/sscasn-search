@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { clean } from "../../utils/text";
+import SaveButton from "../saved/SaveButton";
 import DetailContent from "./DetailContent";
 
 export default function DetailModal({ item, onClose, onCompare }) {
@@ -38,6 +39,7 @@ export default function DetailModal({ item, onClose, onCompare }) {
           <h2 id="detail-title">{clean(item.nama_jabatan) || "Jabatan tidak tersedia"}</h2>
           <p>{clean(item.instansi)}</p>
         </div>
+        <SaveButton item={item} />
         <button type="button" className="icon-button" aria-label="Tutup detail" onClick={onClose}>
           <X size={20} />
         </button>
