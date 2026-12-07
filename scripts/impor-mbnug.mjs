@@ -36,8 +36,9 @@ const text = (value) => String(value ?? "").trim() || null;
 const positive = (value) => (Number(value) > 0 ? Number(value) : null);
 
 // Pembaca CSV: mendukung tanda kutip, koma, dan baris baru di dalam sel.
-async function readCsv(file) {
-  const rows = [];
+// Setiap baris langsung diserahkan ke onRow, supaya file besar tidak menumpuk di memori.
+async function readCsv(file, onRow) {
+  let count = 0;
   let header = null;
   let cells = [];
   let field = "";
@@ -49,8 +50,8 @@ async function readCsv(file) {
     field = "";
     if (cells.length > 1 || cells[0] !== "") {
       if (!header) header = cells.map((name) => name.replace(/^﻿/, "").trim());
-      else if (cells.length !== header.length) throw new Error(`CSV rusak di baris data ke-${rows.length + 1}.`);
-      else rows.push(Object.fromEntries(header.map((name, i) => [name, cells[i]])));
+      else if (cells.length !== header.length) throw new Error(`CSV rusak di baris data ke-${count + 1}.`);
+      else { count += 1; onRow(Object.fromEntries(header.map((name, i) => [name, cells[i]]))); }
     }
     cells = [];
   };
@@ -77,7 +78,7 @@ async function readCsv(file) {
   }
   if (quoted) throw new Error("CSV terpotong: tanda kutip tidak ditutup.");
   if (field !== "" || cells.length > 0) endRow();
-  return rows;
+  return count;
 }
 
 // Tolak data tanpa isian pokok atau dengan ID dobel.
@@ -92,6 +93,21 @@ function validate(rows, label) {
     ids.add(row.id);
   }
   return rows;
+}
+
+// Persyaratan yang sama dipakai ribuan kali, jadi cukup di-parse sekali per teks.
+const requirementCache = new Map();
+function parseRequirements(raw) {
+  const key = raw || "[]";
+  if (!requirementCache.has(key)) {
+    requirementCache.set(key, JSON.parse(key).map((item) => ({
+      nama: item.nama,
+      mandatory: item.mandatory,
+      jenis_formasi_id: item.jenis_formasi_id ?? null,
+      jenis_formasi_nama: item.jenis_formasi_nama ?? null
+    })));
+  }
+  return requirementCache.get(key);
 }
 
 const fromPortal = (row) => ({
@@ -110,12 +126,7 @@ const fromPortal = (row) => ({
   penghasilan_max: positive(row.penghasilan_max),
   is_butuh_str: Number(row.is_butuh_str) === 1 ? 1 : 0,
   jobdesc: text(row.jobdesc),
-  persyaratan: JSON.parse(row.persyaratan_json || "[]").map((item) => ({
-    nama: item.nama,
-    mandatory: item.mandatory,
-    jenis_formasi_id: item.jenis_formasi_id ?? null,
-    jenis_formasi_nama: item.jenis_formasi_nama ?? null
-  }))
+  persyaratan: parseRequirements(row.persyaratan_json)
 });
 
 // Hanya tautan HTTPS ke situs pemerintah yang ditampilkan.
@@ -159,7 +170,9 @@ async function main() {
   const readJson = async (name) => JSON.parse(await readFile(data(name), "utf8"));
 
   // 1. Data formasi 2026 dari portal SSCASN.
-  const portal = validate((await readCsv(data("sscasn_2026_live.csv"))).map(fromPortal), "Data formasi");
+  const parsed = [];
+  await readCsv(data("sscasn_2026_live.csv"), (row) => parsed.push(fromPortal(row)));
+  const portal = validate(parsed, "Data formasi");
 
   // 1b. Data tambahan: unit kerja, tahapan SKB, dan pembanding 2024 (opsional).
   let extras = null;
@@ -194,12 +207,13 @@ async function main() {
   }
 
   // 2. Nama instansi per kode, untuk memasangkan ringkasan ketentuan instansi.
-  const compiled = await readJson("cpns_2026_verified.json");
+  // File ini sangat besar (puluhan MB), jadi tidak di-parse penuh: cukup pasangan formasi_id dan instansi_id.
+  const compiledText = await readFile(data("cpns_2026_verified.json"), "utf8");
   const portalById = new Map(portal.map((row) => [row.id, row]));
   const nameByCode = new Map();
-  for (const row of compiled) {
-    const match = portalById.get(row.formasi_id);
-    if (match) nameByCode.set(row.instansi_id, match.instansi);
+  for (const [, formasiId, code] of compiledText.matchAll(/"formasi_id":\s*"([^"]+)",\s*"instansi_id":\s*"([^"]+)"/g)) {
+    const match = portalById.get(formasiId);
+    if (match && !nameByCode.has(code)) nameByCode.set(code, match.instansi);
   }
 
   // 3. Ringkasan ketentuan per instansi.
